@@ -13,3 +13,6 @@
 - Local-only Vercel Preview is ready. Cloud UAT and device acceptance remain pending.
 - Natural theme implemented on feature/suandee-natural-theme for Preview review.
 - Thai dashboard period controls are ready for mobile Preview review.
+- Modern typography and responsive navigation implemented for review. Device layout and offline update acceptance remain pending.
+- Independent owner signup implemented locally. Email confirmation and account isolation acceptance require a separate Supabase test project.
+- Owner login now identifies SuanDee accounts in Thai in the signup branch.

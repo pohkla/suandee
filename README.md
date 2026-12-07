@@ -17,3 +17,7 @@ Existing production schema was run by owner; do not reset it. For a NEW test Sup
 
 ## Release status
 V2.0 is an integration baseline, not production-certified. Prior Vercel deployment was incomplete (missing three assets); Git-based deployment must include all six. Previous mock browser tests were reported as passed; actual Supabase RLS/login, mobile/offline and multi-device UAT remain unverified. `npm test` here checks static assets and build only. Read AGENTS.md and ROADMAP.md for Codex handoff. docs/LEGACY_SETUP_TH.txt is the historical V2.0 guide; use this README for the new build and config process.
+
+## Owner self-registration
+
+For an isolated Supabase test project, enable Email signups and Confirm Email, and set the Auth Site URL to the test app origin. Configure an SMTP provider suitable for external recipients before opening signup to owners. Signup returns the user to the existing login flow after email confirmation. Use two test accounts to verify separation before releasing this flow. The same owner_id and RLS model applies to users who register themselves.

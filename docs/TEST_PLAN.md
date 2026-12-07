@@ -17,3 +17,4 @@ Use separate test Supabase project, accounts A and B, sample data. Never test wi
 | OPS-01 | Backup restore and rollback drill | Recoverable test data and release |
 
 Automated smoke tests in tests/ verify files and build only. All above need execution/evidence before production approval. Record environment, expected/actual, pass/fail and defect IDs.
+| AUTH-02 | In isolated Supabase, register A and B, confirm both emails and sign in. Create synthetic data in A then switch to B | A and B have independent data on first login and subsequent reload. B cannot see A records. |

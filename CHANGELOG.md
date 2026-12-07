@@ -12,3 +12,6 @@
 - 2.0.1 (unreleased): deployed a local-only Vercel Preview and verified the app shell, config, manifest, worker and icons over HTTPS.
 - Added the SuanDee natural theme, responsive navigation, dashboard financial summary, and matching PWA branding.
 - Localized the dashboard month and year selectors to Thai and Buddhist Era, with a current-month shortcut.
+- Updated typography and responsive navigation, and bundled offline Noto Sans Thai Variable fonts.
+- Added self-service email signup for independent orchard owners. Existing owner-scoped data and RLS are used without schema changes.
+- Clarified that owners sign in with their SuanDee app account and localized login errors.

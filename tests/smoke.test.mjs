@@ -30,3 +30,24 @@ test('dashboard period shows Thai months and Buddhist years with Gregorian filte
   assert.equal(fields.dashYear.value,'2026');
   assert.equal(renders,1);
 });
+
+test('local Thai font subsets ship with the app and are precached',()=>{
+  const html=readFileSync('public/index.html','utf8');
+  const worker=readFileSync('public/sw.js','utf8');
+  for(const subset of ['thai','latin','latin-ext']){
+    const path='fonts/noto-sans-thai-'+subset+'-wght-normal.woff2';
+    assert.ok(html.includes('./'+path));
+    assert.ok(worker.includes('./'+path));
+    assert.equal(readFileSync('dist/'+path).subarray(0,4).toString(),'wOF2');
+  }
+});
+
+test('owner login errors explain account and email problems in Thai', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const html = readFileSync('public/index.html', 'utf8');
+  const source = html.match(/function loginErrorMessage\(error\)\{[\s\S]*?\n \}/)[0];
+  const message = runInNewContext(source+'\nloginErrorMessage');
+  assert.match(message({code:'invalid_credentials',status:400}),/บัญชีสวนดีไม่ถูกต้อง/);
+  assert.match(message({code:'email_not_confirmed',status:400}),/ยืนยันอีเมล/);
+  assert.match(message(new TypeError('Failed to fetch')),/ตรวจอินเทอร์เน็ต/);
+});
