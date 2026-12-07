@@ -1,0 +1,96 @@
+SUANDEE V2.0 — CLOUD EDITION (SUPABASE)
+========================================
+สถานะ: Source code พร้อมตั้งค่าและทดสอบ integration กับ Supabase จริง
+ยังไม่ใช่ production release ที่ผ่านการทดสอบมือถือ/ฐานข้อมูลจริง
+
+1. สำรองข้อมูล V1.6
+- เปิด V1.6 > จัดการข้อมูล > สำรอง JSON เก็บไฟล์ไว้ในที่ปลอดภัย
+- ห้ามลบข้อมูล V1.6 ก่อนตรวจสอบ V2.0 ว่าซิงก์และเปิดจากเครื่องที่สองได้ครบ
+
+2. สร้าง Supabase Project
+- ไป https://supabase.com/dashboard สร้าง Project ใหม่สำหรับ SuanDee
+- เปิด SQL Editor > New query > วางเนื้อหา schema.sql ทั้งหมด > Run
+- ตรวจสอบ table public.suandee_workspaces และ RLS เปิดใช้งาน
+- Authentication > Users > Add user: สร้างบัญชีอีเมล/รหัสผ่านของเจ้าของสวน
+  ยืนยันอีเมลตามการตั้งค่าของ Project; ใช้รหัสผ่านที่รัดกุม
+  แนะนำปิด public signups หากต้องการให้เฉพาะผู้ดูแลสร้างบัญชี
+- ห้ามแชร์รหัสผ่านฐานข้อมูล รหัสผ่านผู้ใช้ หรือ service_role/secret key
+
+3. ตั้งค่า cloud-config.js
+window.SUANDEE_CONFIG = {
+  url: 'https://YOUR-PROJECT-REF.supabase.co',
+  publishableKey: 'sb_publishable_...'
+};
+- ใช้ Project URL และ Publishable key จากหน้า Connect / API Keys ของ Supabase
+- รองรับ legacy anon JWT (role=anon) ด้วย ไม่รองรับ service_role หรือ secret key
+- ค่า config เป็น public client config ไม่ใช่ข้อมูลลับ
+- URL ต้องเป็น https://<project-ref>.supabase.co ตามรูปแบบที่รองรับ
+- หากเว้นค่าทั้งสองว่าง ระบบเปิดในโหมดทดลอง Local Storage (ไม่มี Login/Cloud)
+
+4. Deploy PWA
+- นำ index.html, cloud-config.js, manifest.webmanifest, sw.js และ icons ขึ้น static hosting ที่รองรับ HTTPS
+  เช่น Vercel; สามารถนำขึ้น GitHub repository แล้ว Import Project บน Vercel ได้
+  ไม่ต้องใช้ build command; output เป็นไฟล์ static ที่ root ของ deployment
+- ไม่ต้องเผยแพร่ schema.sql, README.txt, หรือไฟล์ทดสอบขึ้นเว็บจริง
+- ใช้ domain เดิมตลอดเพื่อรักษา local cache; ห้ามใช้ file:// สำหรับ Cloud/PWA
+- เปิด URL ผ่าน browser รุ่นใหม่ที่รองรับ Service Worker และ Web Locks
+- Android: Chrome > Add to Home screen/Install; iOS: Safari > Share > Add to Home Screen
+- รอให้ service worker ติดตั้งและ cache ครั้งแรกสมบูรณ์ก่อนลอง offline
+- เปิดได้ 1 tab/window ต่อ origin/project เพื่อป้องกันการชนกันของ cache และ refresh token
+
+5. Login และย้ายข้อมูล
+- เข้าระบบครั้งแรกต้องออนไลน์ (อีเมล/รหัสผ่าน)
+- เมนู จัดการข้อมูล > นำเข้า JSON จาก V1.6 เมื่อ Cloud บัญชีใหม่ยังไม่มีข้อมูล
+  การนำเข้าจะแทนที่ข้อมูลทั้งชุดของบัญชี จึงควรสำรองข้อมูลเดิมก่อนเสมอ
+- ระบบจะบันทึกในเครื่องและซิงก์เมื่อเปิดแอป/กลับมาออนไลน์
+- ไปที่ จัดการข้อมูล > ซิงก์ตอนนี้ แล้วตรวจสอบสถานะ
+- เปิดเครื่องที่สองด้วยบัญชีเดียวกันและตรวจสอบกิจกรรม สวน ลูกค้า ค่าใช้จ่าย แผนงาน
+- Logout ต้องออนไลน์ และไม่มีข้อมูลค้างซิงก์; จะลบ cache ของบัญชีนี้บนเครื่อง
+- หาก token หมดอายุและ refresh ไม่สำเร็จ ให้ login ด้วยบัญชีเดิมเพื่อรักษาข้อมูลค้าง
+- ยังไม่มีระบบสมัครสมาชิกเอง/ลืมรหัสผ่านในแอป ให้ผู้ดูแลจัดการผ่าน Supabase Auth
+
+6. การซิงก์และข้อขัดแย้ง
+- localStorage เก็บ snapshot และ pending metadata แยกตาม Project URL และ owner ID
+- Supabase PostgreSQL เก็บข้อมูล JSONB หนึ่งชุดต่อบัญชี (สวน, กิจกรรม, ลูกค้า, การขาย,
+  ค่าใช้จ่าย, แผนงาน) ใช้ revision แบบ optimistic concurrency และ operation ID
+- ไม่เขียนทับอัตโนมัติหาก revision ไม่ตรง; ไม่รวมข้อมูลรายรายการอัตโนมัติ
+- กรณี conflict: สำรอง JSON ในเครื่อง + ดาวน์โหลดข้อมูล Cloud ในเมนูจัดการข้อมูล
+  ตรวจสอบทั้งสองชุดก่อนเลือก ใช้ข้อมูล Cloud หรือ ใช้ข้อมูลในเครื่อง
+  การเลือกอย่างใดอย่างหนึ่งแทนที่ข้อมูลทั้งชุด; หากต้องการเก็บทั้งสองชุดให้รวมข้อมูลจาก backup ก่อน
+- การอัปเดต Cloud ที่เข้ามาขณะเปิดฟอร์มแก้ไข จะรอจนปิดฟอร์มเพื่อไม่เปลี่ยนฟอร์มกลางคัน
+- ซิงก์เมื่อบันทึก (debounce 500ms), เปิดแอป, กลับมาออนไลน์, กลับมา foreground,
+  ทุก 30 วินาทีเมื่อแอปอยู่ foreground หรือกดซิงก์ด้วยตนเอง
+- ไม่รับประกันการซิงก์ขณะปิดแอป; ยังไม่มี Push Notification เบื้องหลัง
+
+7. ความปลอดภัยและข้อจำกัด
+- Row Level Security (RLS) ใช้ auth.uid() จำกัดข้อมูลให้เฉพาะเจ้าของบัญชี
+- บัญชีต่างกันไม่เห็นข้อมูลกัน; ยังไม่มีทีมงานแชร์สวน/role-based access หลายบัญชี
+  หากต้องการใช้หลายคนให้พัฒนา orchard membership + per-record schema ก่อน
+- ห้ามใช้บัญชีร่วมกันในทีม; บัญชีเดียวหลายอุปกรณ์หมายถึงเจ้าของบัญชีเดียวกัน
+- cache และ session เก็บใน localStorage ไม่ได้เข้ารหัสแยกจากเครื่อง;
+  ใช้เครื่องส่วนตัวที่ล็อกหน้าจอและเปิด HTTPS เท่านั้น ปิดสิทธิ์/ออกจากระบบเมื่อไม่ใช้
+- มีข้อจำกัด quota ของเบราว์เซอร์และ payload ฝั่ง server (3,000,000 bytes;
+  client ตรวจ 2,800,000 bytes); ข้อมูลจำนวนมากควรเปลี่ยนไปใช้ IndexedDB และ sync รายรายการ
+- การล้างข้อมูลเว็บไซต์ก่อนซิงก์อาจทำให้ข้อมูลสูญหาย; สำรอง JSON เป็นประจำ
+- Cloud snapshot ไม่ใช่ระบบ backup/version history; ควรตั้งค่า backup แยกตามแผนบริการ
+- ไม่รวมราคา/ต้นทุนที่ไม่ได้บันทึก; คงหลักการรายงานเดิมของ V1.6
+
+8. Acceptance tests ก่อนใช้ข้อมูลจริง
+[ ] Login บัญชี A, เพิ่มสวน, บันทึกกิจกรรม/ลูกค้า/ค่าใช้จ่าย/แผนงาน
+[ ] เปิดเครื่องที่สองบัญชี A ตรวจสอบข้อมูลครบและแก้ไขแล้วซิงก์กลับ
+[ ] สร้างบัญชี B ตรวจสอบว่าไม่เห็นข้อมูล A และยิง REST ด้วย token B เพื่ออ่าน/แก้ A ไม่ได้
+[ ] ปิดเน็ต เพิ่มกิจกรรม ปิดและเปิด PWA ใหม่ (ข้อมูลยังอยู่) เปิดเน็ตแล้วซิงก์
+[ ] ทดสอบแก้คนละเครื่องพร้อมกัน: ต้องแจ้ง conflict ไม่ทับเงียบ
+[ ] ทดสอบ token หมดอายุ/refresh/re-login และ logout ขณะมีข้อมูลค้าง
+[ ] ทดสอบนำเข้า JSON V1.6, สำรองและกู้คืน, กราฟทุกหน้า, export CSV/ICS
+[ ] ทดสอบบน Android/iOS จริง รวมทั้ง service worker update และ offline launch
+[ ] ตรวจสอบการสำรองฐานข้อมูลจริงและทดสอบ restore ก่อน production
+
+ผลทดสอบในสภาพแวดล้อมพัฒนา:
+- node --check ผ่าน (JavaScript)
+- Chromium DOM ทดสอบด้วย mock API + mock localStorage + mock Web Locks:
+  โหลดบัญชีที่มี session, สร้างสวนและซิงก์, offline pending/reconnect,
+  conflict detection, explicit local resolution, pull ข้อมูลใหม่จาก cloud จำลอง,
+  pending metadata และไม่มี runtime errors ในเคสที่ทดสอบ
+- การนำทาง HTTP(S) ใน Chromium ถูกจำกัดโดย environment; ยังไม่ได้ทดสอบ
+  login จริง, RLS จริง, Service Worker cache จริง หรือการติดตั้งบนอุปกรณ์จริง

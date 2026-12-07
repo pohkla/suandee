@@ -1,0 +1,10 @@
+import {cpSync,rmSync,writeFileSync} from 'node:fs';
+const url=(process.env.SUPABASE_URL||'').trim().replace(/\/$/,'');
+const publishableKey=(process.env.SUPABASE_PUBLISHABLE_KEY||'').trim();
+if (Boolean(url)!==Boolean(publishableKey)) throw Error('Supply both Supabase client environment variables');
+if (process.env.VERCEL_ENV==='production' && !url) throw Error('Production requires Supabase client configuration');
+if (url && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey))) throw Error('Use a Supabase project URL and sb_publishable_ key only');
+rmSync('dist',{recursive:true,force:true});
+cpSync('public','dist',{recursive:true});
+writeFileSync('dist/cloud-config.js','window.SUANDEE_CONFIG = '+JSON.stringify({url,publishableKey})+';\n');
+console.log(url?'Cloud client configured':'Local preview (no Cloud)');
