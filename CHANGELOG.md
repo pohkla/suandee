@@ -11,3 +11,4 @@
 - 2.0.1 (unreleased): preserve unreadable account cache, save both snapshots before resolving a conflict, and prevent writes during logout. Bump service worker cache and add four isolated regression cases.
 - 2.0.1 (unreleased): deployed a local-only Vercel Preview and verified the app shell, config, manifest, worker and icons over HTTPS.
 - Added the SuanDee natural theme, responsive navigation, dashboard financial summary, and matching PWA branding.
+- Localized the dashboard month and year selectors to Thai and Buddhist Era, with a current-month shortcut.

@@ -12,3 +12,4 @@
 - V2.0.1 data integrity fixes are implemented locally. Preview, isolated Supabase acceptance, device testing, and PR are pending.
 - Local-only Vercel Preview is ready. Cloud UAT and device acceptance remain pending.
 - Natural theme implemented on feature/suandee-natural-theme for Preview review.
+- Thai dashboard period controls are ready for mobile Preview review.
