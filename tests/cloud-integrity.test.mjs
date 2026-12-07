@@ -34,7 +34,7 @@ async function boot(raw, { failBackup = false, fetchLogout } = {}) {
       },
       removeItem: key => storage.delete(key)
     },
-    fetch: async path => {
+    fetch: async (path, options) => {
       requests++;
       if (path.includes('/logout')) return fetchLogout();
       return { ok: true, text: async () => JSON.stringify([remote]) };
