@@ -6,3 +6,9 @@
 - 1.4: expenses, sales revenue and payment status.
 - 1.3: customer deliveries and weekly/monthly analysis.
 - 1.2: multiple orchards; 1.1: multiple ingredients; 1.0: core activities and harvest.
+- 2.0.1 (unreleased): added the baseline technical audit, release blockers, and implementation plan in docs/V2.0.1-AUDIT.md.
+- 2.0.1 (unreleased): clarified single-owner scope and deferred Login/Logout UX work in the implementation plan.
+- 2.0.1 (unreleased): preserve unreadable account cache, save both snapshots before resolving a conflict, and prevent writes during logout. Bump service worker cache and add four isolated regression cases.
+- 2.0.1 (unreleased): deployed a local-only Vercel Preview and verified the app shell, config, manifest, worker and icons over HTTPS.
+- Added the SuanDee natural theme, responsive navigation, dashboard financial summary, and matching PWA branding.
+- Localized the dashboard month and year selectors to Thai and Buddhist Era, with a current-month shortcut.
