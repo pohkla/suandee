@@ -16,3 +16,4 @@
 - Modern typography and responsive navigation implemented for review. Device layout and offline update acceptance remain pending.
 - Independent owner signup implemented locally. Email confirmation and account isolation acceptance require a separate Supabase test project.
 - Owner login now identifies SuanDee accounts in Thai in the signup branch.
+- Admin-only owner provisioning replaces the pending self-signup design.

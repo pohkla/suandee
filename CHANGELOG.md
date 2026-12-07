@@ -15,3 +15,4 @@
 - Updated typography and responsive navigation, and bundled offline Noto Sans Thai Variable fonts.
 - Added self-service email signup for independent orchard owners. Existing owner-scoped data and RLS are used without schema changes.
 - Clarified that owners sign in with their SuanDee app account and localized login errors.
+- Replaced self-registration in the pending release with admin-only owner creation using a server-side Vercel function.

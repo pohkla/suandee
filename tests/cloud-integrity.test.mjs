@@ -9,14 +9,13 @@ const cache = 'suandee-v2:' + url + ':data:owner';
 const local = { gardens: [{ id: 'local' }], records: [] };
 const remote = { revision: 2, last_op: 'remote', payload: { gardens: [{ id: 'remote' }], records: [] } };
 
-async function boot(raw, { failBackup = false, fetchLogout, signedOut = false, fetchSignup } = {}) {
+async function boot(raw, { failBackup = false, fetchLogout } = {}) {
   const storage = new Map([
     [cache, raw],
     ['suandee-v2:' + url + ':session', JSON.stringify({
       user: { id: 'owner' }, access_token: 'mock', refresh_token: 'mock', expires_at: 9999999999
     })]
   ]);
-  if (signedOut) storage.delete('suandee-v2:' + url + ':session');
   const elements = new Map();
   let requests = 0;
   let startup;
@@ -37,7 +36,6 @@ async function boot(raw, { failBackup = false, fetchLogout, signedOut = false, f
     },
     fetch: async (path, options) => {
       requests++;
-      if (path.endsWith('/signup')) return fetchSignup(options);
       if (path.includes('/logout')) return fetchLogout();
       return { ok: true, text: async () => JSON.stringify([remote]) };
     },
@@ -95,30 +93,4 @@ test('logout blocks mutation while awaiting server and unlocks after failure', a
   await logout;
   assert.equal(state.cloud.persistData(local), true);
   assert.equal(JSON.parse(state.storage.get(cache)).dirty, true);
-});
-
-test('signed-out owner can request signup without saving an unconfirmed session', async () => {
-  let submitted;
-  const state = await boot(null, { signedOut: true, fetchSignup: async options => {
-    submitted = JSON.parse(options.body);
-    return { ok: true, text: async () => JSON.stringify({ id: 'new-owner' }) };
-  } });
-  const { elements, storage } = state;
-  const email = { value: ' owner@example.test ' };
-  const password = { value: 'test-password' };
-  elements.set('cloudSignupEmail', email);
-  elements.set('cloudSignupPassword', password);
-  assert.equal(elements.get('cloudSignup').hidden, false);
-  await elements.get('cloudSignupForm').onsubmit({ preventDefault() {} });
-  assert.deepEqual(submitted, { email: 'owner@example.test', password: 'test-password' });
-  assert.equal(password.value, '');
-  assert.match(elements.get('cloudSignupMessage').textContent, /ยืนยันอีเมล/);
-  assert.equal(storage.has('suandee-v2:' + url + ':session'), false);
-});
-
-test('owner with a stored session cannot submit signup', async () => {
-  const state = await boot('{"dirty":true,');
-  await state.elements.get('cloudSignupForm').onsubmit({ preventDefault() {} });
-  assert.equal(state.requests, 0);
-  assert.equal(state.storage.get(cache), '{"dirty":true,');
 });
