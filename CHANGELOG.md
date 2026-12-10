@@ -7,3 +7,12 @@
 - 1.4: expenses, sales revenue and payment status.
 - 1.3: customer deliveries and weekly/monthly analysis.
 - 1.2: multiple orchards; 1.1: multiple ingredients; 1.0: core activities and harvest.
+
+## Unreleased — Activity List
+- Added รายการกิจกรรม after บันทึกกิจกรรม using the existing page navigation.
+- Added garden-scoped Bangkok day/month summaries, latest harvest, debounced search, date/garden/type filters, sorting and pagination.
+- Added desktop table, mobile cards, detail drawer and reuse of the activity editor for edit/duplicate. Edits preserve record IDs and return to the list with filters/page retained. Copies require confirmation through the normal save form before a fresh record is created.
+- Delete uses the existing snapshot persistence and a confirmation dialog. Cloud write eligibility is checked before actions and the existing persistence guard remains authoritative.
+- Activity expense links, author and status are absent from the baseline schema. Expense summary displays unavailable and unsupported table columns/filters are omitted.
+- No database migration. Release requires staging integration, workspace/RLS verification, offline update and mobile device UAT.
+- Removed the duplicate history page and navigation. Dashboard "ดูทั้งหมด" now opens Activity List scoped to the selected garden/month. Edit completion and cancellation return to Activity List.
