@@ -1,10 +1,28 @@
 node_modules/
 dist/
-.vercel/
 .env
 .env.*
 !.env.example
+.vercel/
 *.log
-backups/
-playwright-report/
-test-results/
+/vercel-recovery-codes-*.txt
+
+# Backup and temporary files
+/*.zip
+/suanjai/
+/suanjai_v222_temp/
+/supabase/.temp/
+/public/index_old.html
+/supabase/migrations/001_initial_schema_old.sql
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+dist/
+.vercel/

@@ -1,1 +1,25 @@
-{"id":"./","name":"สวนดี - สมุดบันทึกสวนผลไม้","short_name":"สวนดี","lang":"th","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#F2E8CF","theme_color":"#386641","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "id": "./",
+  "name": "สวนใจ – ระบบบริหารจัดการสวนผลไม้",
+  "short_name": "สวนใจ",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4e9",
+  "theme_color": "#163d29",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

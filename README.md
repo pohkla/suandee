@@ -1,5 +1,5 @@
-# SuanDee (สวนดี) — V2.0 Cloud Edition
-ระบบบริหารจัดการสวนผลไม้แบบ mobile-first PWA ภาษาไทย — baseline สำหรับ GitHub/Codex
+# SuanDee (สวนดี) — V2.1 UI/UX Redesign · V2.0 Cloud Core
+ระบบบริหารจัดการสวนผลไม้แบบ mobile-first PWA ภาษาไทย — ต่อยอดจาก V2.0 baseline สำหรับ GitHub/Codex
 
 ## Run locally
 Requires Node.js 20+ (no npm dependencies).
