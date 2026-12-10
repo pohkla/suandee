@@ -1,4 +1,4 @@
-import { cpSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 
 const url = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
 const publishableKey = (process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
@@ -10,5 +10,8 @@ if (url && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !/^sb_publisha
 if (!existsSync('public/index.html')) throw new Error('Missing public/index.html');
 rmSync('dist', { recursive: true, force: true });
 cpSync('public', 'dist', { recursive: true, filter: src => !/(?:^|[\\/])index_old\.html$/i.test(src) });
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const html = readFileSync('dist/index.html', 'utf8');
+writeFileSync('dist/index.html', html.replaceAll('__SUANJAI_VERSION__', version));
 writeFileSync('dist/cloud-config.js', 'window.SUANJAI_CONFIG = ' + JSON.stringify({ url, publishableKey }) + ';\n');
 console.log(url ? 'Cloud client configured' : 'Local preview (no Cloud)');
