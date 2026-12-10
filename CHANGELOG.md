@@ -1,4 +1,5 @@
 # Changelog
+- 2.1.0 UI/UX redesign foundation: desktop sidebar navigation, responsive mobile navigation, updated typography/color tokens, redesigned Garden Management page with dynamic summary cards, garden cards and improved form layout. Existing business logic, data shape, Supabase sync and routes retained.
 - 2.0.0 Codex-ready packaging: retain V2.0 app assets and schema, build-time environment config, Git/Vercel setup, handoff docs and static tests. No new business features or live deployment performed by this package.
 - 2.0: Supabase login, snapshot persistence, revision conflict checks, offline pending sync.
 - 1.6: calendar/reminders, recurring tasks, ICS.
@@ -6,9 +7,3 @@
 - 1.4: expenses, sales revenue and payment status.
 - 1.3: customer deliveries and weekly/monthly analysis.
 - 1.2: multiple orchards; 1.1: multiple ingredients; 1.0: core activities and harvest.
-- 2.0.1 (unreleased): added the baseline technical audit, release blockers, and implementation plan in docs/V2.0.1-AUDIT.md.
-- 2.0.1 (unreleased): clarified single-owner scope and deferred Login/Logout UX work in the implementation plan.
-- 2.0.1 (unreleased): preserve unreadable account cache, save both snapshots before resolving a conflict, and prevent writes during logout. Bump service worker cache and add four isolated regression cases.
-- 2.0.1 (unreleased): deployed a local-only Vercel Preview and verified the app shell, config, manifest, worker and icons over HTTPS.
-- Added the SuanDee natural theme, responsive navigation, dashboard financial summary, and matching PWA branding.
-- Localized the dashboard month and year selectors to Thai and Buddhist Era, with a current-month shortcut.

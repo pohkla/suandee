@@ -7,9 +7,3 @@
 - V2.2: role-based multi-user orchard access.
 - V2.3: IndexedDB and record-level sync with data migration.
 - V2.4: inventory; V2.5: cost/kg and profit/rai; V2.6: UI/UX.
-- V2.0.1 release gates and execution order: see [technical audit and implementation plan](docs/V2.0.1-AUDIT.md). Account isolation, backup recovery and conflict UAT are required before approval.
-- Owner scope clarification: prioritize single-owner workflows for V2.0.1; defer Login/Logout UX work. Existing Cloud authentication and RLS remain release dependencies.
-- V2.0.1 data integrity fixes are implemented locally. Preview, isolated Supabase acceptance, device testing, and PR are pending.
-- Local-only Vercel Preview is ready. Cloud UAT and device acceptance remain pending.
-- Natural theme implemented on feature/suandee-natural-theme for Preview review.
-- Thai dashboard period controls are ready for mobile Preview review.

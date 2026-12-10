@@ -1,7 +1,7 @@
--- SuanDee V2.0: account-scoped snapshots with optimistic concurrency.
+-- SuanJai V2.0: account-scoped snapshots with optimistic concurrency.
 -- Run once in Supabase SQL Editor. No anonymous access.
 begin;
-create table if not exists public.suandee_workspaces (
+create table if not exists public.suanjai_workspaces (
   owner_id uuid primary key references auth.users(id) on delete cascade,
   revision integer not null check (revision > 0),
   last_op text not null check (length(last_op) between 1 and 128),
@@ -15,21 +15,21 @@ create table if not exists public.suandee_workspaces (
   ),
   updated_at timestamptz not null default now()
 );
-alter table public.suandee_workspaces enable row level security;
-revoke all on public.suandee_workspaces from public, anon, authenticated;
-grant select, insert, update on public.suandee_workspaces to authenticated;
-drop policy if exists suandee_select on public.suandee_workspaces;
-create policy suandee_select on public.suandee_workspaces for select to authenticated using ((select auth.uid()) = owner_id);
-drop policy if exists suandee_insert on public.suandee_workspaces;
-create policy suandee_insert on public.suandee_workspaces for insert to authenticated with check ((select auth.uid()) = owner_id and revision = 1);
-drop policy if exists suandee_update on public.suandee_workspaces;
-create policy suandee_update on public.suandee_workspaces for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
-create or replace function public.suandee_revision_guard() returns trigger language plpgsql security invoker set search_path = '' as $$
+alter table public.suanjai_workspaces enable row level security;
+revoke all on public.suanjai_workspaces from public, anon, authenticated;
+grant select, insert, update on public.suanjai_workspaces to authenticated;
+drop policy if exists suanjai_select on public.suanjai_workspaces;
+create policy suanjai_select on public.suanjai_workspaces for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists suanjai_insert on public.suanjai_workspaces;
+create policy suanjai_insert on public.suanjai_workspaces for insert to authenticated with check ((select auth.uid()) = owner_id and revision = 1);
+drop policy if exists suanjai_update on public.suanjai_workspaces;
+create policy suanjai_update on public.suanjai_workspaces for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+create or replace function public.suanjai_revision_guard() returns trigger language plpgsql security invoker set search_path = '' as $$
 begin
  if new.owner_id <> old.owner_id or new.revision <> old.revision + 1 then raise exception 'Invalid revision transition'; end if;
  new.updated_at := now(); return new;
 end $$;
-revoke all on function public.suandee_revision_guard() from public, anon, authenticated;
-drop trigger if exists suandee_revision_guard on public.suandee_workspaces;
-create trigger suandee_revision_guard before update on public.suandee_workspaces for each row execute function public.suandee_revision_guard();
+revoke all on function public.suanjai_revision_guard() from public, anon, authenticated;
+drop trigger if exists suanjai_revision_guard on public.suanjai_workspaces;
+create trigger suanjai_revision_guard before update on public.suanjai_workspaces for each row execute function public.suanjai_revision_guard();
 commit;
