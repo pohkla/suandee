@@ -402,7 +402,7 @@ main{width:100%;max-width:none;margin-left:0;margin-right:0}
 <section class="page" id="record" hidden>
   <div class="topline activity-page-header">
     <div><h1 id="recordTitle">บันทึกกิจกรรม</h1><p class="muted">เพิ่มข้อมูลกิจกรรมการดูแลสวน</p></div>
-    <button id="cancelEdit" type="button" class="btn outline" hidden>ยกเลิกแก้ไข</button>
+    <div class="activity-heading-actions"><button id="openActivityList" type="button" class="btn outline"><svg class="shell-icon" aria-hidden="true"><use href="#shell-clipboard"></use></svg>รายการกิจกรรม</button><button id="cancelEdit" type="button" class="btn outline" hidden>ยกเลิกแก้ไข</button></div>
   </div>
   <form id="entryForm" class="activity-form">
     <section class="panel activity-section" aria-labelledby="activityBasicTitle">
@@ -512,27 +512,64 @@ main{width:100%;max-width:none;margin-left:0;margin-right:0}
     </div>
   </form>
 </section>
-<section class="page" id="customers" hidden>
-<div class="topline"><div><h1>ลูกค้า</h1><p class="muted">บันทึกผลผลิตที่ส่งให้ลูกค้าและวิเคราะห์ปริมาณ</p></div><button class="btn small" id="addDelivery">＋ บันทึก</button></div>
-<form class="panel" id="deliveryForm" hidden><h2 id="deliveryFormTitle">บันทึกการส่งผลผลิต</h2>
-<label class="field">วันที่ (ว/ด/ปี) *<input id="deliveryDate" type="date" required></label>
+<section class="page" id="customers" hidden aria-labelledby="ordersTitle">
+<div class="topline orders-header"><div><h1 id="ordersTitle">ออร์เดอร์ลูกค้า</h1><p class="muted">จัดการรายการขายและจัดส่งผลผลิต</p></div><button class="btn" id="addDelivery">＋ เพิ่มออร์เดอร์</button></div>
+<div class="orders-tabs" role="tablist" aria-label="มุมมองออร์เดอร์"><button type="button" id="ordersListTab" role="tab" data-order-tab aria-selected="true" aria-controls="ordersListPanel">รายการออร์เดอร์</button><button type="button" id="ordersAnalyticsTab" role="tab" data-order-tab aria-selected="false" tabindex="-1" aria-controls="ordersAnalyticsPanel">สถิติและการวิเคราะห์</button></div>
+<div id="orderLoadState" class="panel" role="status" hidden></div>
+<div class="metrics orders-kpis" id="orderKpis"><article class="metric"><span class="muted">ส่งผลผลิตรวม (กก.)</span><strong id="customerTotal">0</strong></article><article class="metric"><span class="muted">จำนวนลูกค้า (ราย)</span><strong id="customerCount">0</strong></article><article class="metric"><span class="muted">จำนวนออร์เดอร์ (รายการ)</span><strong id="customerTrips">0</strong></article><article class="metric"><span class="muted">น้ำหนักเฉลี่ย (กก.)</span><strong id="customerAvg">0</strong></article></div>
+<div class="panel orders-workspace" id="orderWorkspace">
+<div class="orders-toolbar">
+<label class="field order-search">ค้นหาลูกค้า<input type="search" id="orderSearch" placeholder="ค้นหาชื่อลูกค้า"></label>
+<details class="order-filters" id="orderFilters" open><summary>ตัวกรอง</summary><div class="order-filter-fields">
+<label class="field">ช่วงเวลา<select id="customerPeriod"><option value="all">ทั้งหมด</option><option value="today">วันนี้</option><option value="week">สัปดาห์นี้</option><option value="month">เดือนนี้</option><option value="previousMonth">เดือนก่อน</option><option value="year">ปีนี้</option><option value="custom">กำหนดเอง</option></select></label>
+<label class="field" id="orderStartField" hidden>ตั้งแต่วันที่<input type="date" id="orderStart"></label>
+<label class="field" id="orderEndField" hidden>ถึงวันที่<input type="date" id="orderEnd"></label>
+<label class="field">สวน<select id="customerGarden"></select></label><label class="field">ลูกค้า<select id="customerFilter"></select></label>
+<button class="btn outline" type="button" id="closeOrderFilters">แสดงผล</button>
+</div></details>
+<button type="button" class="btn outline" id="resetOrderFilters">ล้างตัวกรอง</button><button type="button" class="btn outline" id="exportCustomerCsv">ส่งออก CSV</button>
+</div>
+<p class="fine" id="customerRange"></p><p id="orderDateError" role="alert" hidden>วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด</p>
+<section id="ordersListPanel" role="tabpanel" aria-labelledby="ordersListTab">
+<div class="topline"><h2>รายการออร์เดอร์</h2><span id="orderCount" role="status"></span></div>
+<div class="order-table-wrap" id="orderTableWrap"><table class="order-directory-table"><thead><tr><th>วันที่</th><th>ชื่อลูกค้า</th><th>สวน</th><th class="numeric">น้ำหนัก (กก.)</th><th class="numeric">ราคาขาย / กก.</th><th class="numeric">ยอดขาย (บาท)</th><th>การดำเนินการ</th></tr></thead><tbody id="orderTableRows"></tbody></table></div>
+<div id="orderMobileRows"></div>
+<div class="order-empty" id="orderEmpty" hidden><svg class="shell-icon" aria-hidden="true"><use href="#shell-clipboard"></use></svg><h3 id="orderEmptyTitle"></h3><p id="orderEmptyText">เริ่มบันทึกรายการขายและจัดส่งผลผลิตให้ลูกค้าของคุณ</p><button type="button" class="btn" id="orderEmptyAdd">＋ เพิ่มออร์เดอร์แรก</button><button type="button" class="btn outline" id="orderEmptyReset">ล้างตัวกรอง</button></div>
+<div class="order-pagination" id="orderPagination"><label>รายการต่อหน้า <select id="orderPageSize"><option>10</option><option>25</option><option>50</option></select></label><span id="orderPageRange" aria-live="polite"></span><div><button type="button" class="btn outline" id="orderPrevPage" aria-label="หน้าก่อน">‹</button><span id="orderPageLabel"></span><button type="button" class="btn outline" id="orderNextPage" aria-label="หน้าถัดไป">›</button></div></div>
+</section>
+<section id="ordersAnalyticsPanel" role="tabpanel" aria-labelledby="ordersAnalyticsTab" hidden><div class="order-analytics-grid"><div><h2>ปริมาณผลผลิตแยกตามลูกค้า</h2><p class="fine">กิโลกรัมตามตัวกรองที่เลือก</p><div id="customerChart"></div><div id="customerTable"></div></div><div><h2>ปริมาณผลผลิตรายวัน</h2><div class="daily" id="customerDaily" role="img"></div><div class="axis" id="customerAxis"></div></div></div></section>
+</div></section>
+<dialog id="orderDetailsDialog" class="order-details-dialog" aria-labelledby="orderDetailsTitle"><form method="dialog"><button class="btn outline">ปิดรายละเอียด</button></form><h2 id="orderDetailsTitle">รายละเอียดออร์เดอร์</h2><div id="orderDetailsBody"></div></dialog>
+<section class="page" id="orderEditor" hidden aria-labelledby="deliveryFormTitle">
+<button type="button" class="btn outline" id="backToOrders">← รายการออร์เดอร์</button>
+<h1 id="deliveryFormTitle">เพิ่มออร์เดอร์</h1>
+<form class="order-form" id="deliveryForm" hidden>
+<section class="panel"><h2>ข้อมูลออร์เดอร์</h2><div class="order-basic-fields">
+<label class="field">วันที่ *<input id="deliveryDate" type="date" required></label>
 <label class="field">สวน *<select id="deliveryGarden" required></select></label>
-<label class="field">ชื่อลูกค้า *<input id="deliveryName" list="customerNames" required maxlength="120" placeholder="เลือกชื่อเดิมหรือพิมพ์ชื่อใหม่"><datalist id="customerNames"></datalist></label>
-<label class="field">จำนวน (กก.) *<input id="deliveryWeight" type="number" min="0.001" step="0.001" inputmode="decimal" required placeholder="0.000"></label>
-<div class="detail"><h3>ข้อมูลการขาย (ไม่บังคับ)</h3><p class="fine">กรอกราคาต่อกิโลกรัมเพื่อคำนวณรายได้ และบันทึกยอดที่ลูกค้าชำระแล้ว</p>
-<label class="field">ราคาขายต่อกิโลกรัม (บาท)<input id="deliveryPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ยังไม่ระบุราคา"></label>
-<div class="formgrid"><label class="field">ส่วนลด (บาท)<input id="deliveryDiscount" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label><label class="field">รับชำระแล้ว (บาท)<input id="deliveryPaid" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label></div>
-<div class="notice" id="deliveryTotalPreview">กรอกราคาขายเพื่อคำนวณยอดรายได้</div></div>
-<div class="actions"><button type="submit" class="btn">บันทึก</button><button type="button" class="btn outline" id="cancelDelivery">ยกเลิก</button></div></form>
-<div class="panel"><h2>ช่วงเวลาวิเคราะห์</h2><div class="formgrid"><label class="field">รูปแบบ<select id="customerPeriod"><option value="week">รายสัปดาห์</option><option value="month">รายเดือน</option></select></label><label class="field" id="customerWeekField">เลือกวันในสัปดาห์<input type="date" id="customerWeek"></label><label class="field" id="customerMonthField" hidden>เลือกเดือน<input type="month" id="customerMonth"></label></div>
-<div class="actions" style="margin-bottom:12px"><button class="btn outline small" id="customerPrev">‹ ก่อนหน้า</button><button class="btn outline small" id="customerNow">ปัจจุบัน</button><button class="btn outline small" id="customerNext">ถัดไป ›</button></div>
-<label class="field">สวน<select id="customerGarden"></select></label><label class="field" style="margin-bottom:0">ลูกค้า<select id="customerFilter"></select></label></div>
-<p class="muted" id="customerRange" style="margin:0 0 12px"></p>
-<div class="metrics"><div class="metric primary"><span class="muted">ส่งผลผลิตรวม</span><strong id="customerTotal">0</strong><span class="muted">กิโลกรัม</span></div><div class="metric"><span class="muted">จำนวนลูกค้า</span><strong id="customerCount">0</strong><span class="muted">ราย</span></div><div class="metric"><span class="muted">รายการส่งผลผลิต</span><strong id="customerTrips">0</strong><span class="muted">รายการ</span></div><div class="metric"><span class="muted">เฉลี่ยต่อรายการ</span><strong id="customerAvg">0</strong><span class="muted">กิโลกรัม</span></div></div>
-<div class="panel"><h2>ปริมาณแยกตามลูกค้า</h2><p class="muted">น้ำหนักรวม (กก.) เรียงจากมากไปน้อย</p><div id="customerChart" role="img"></div><div id="customerTable"></div></div>
-<div class="panel"><h2>ปริมาณผลผลิตรายวัน</h2><p class="muted">กิโลกรัมในแต่ละวันของช่วงที่เลือก</p><div class="daily" id="customerDaily" role="img"></div><div class="axis" id="customerAxis"></div></div>
-<div class="panel"><div class="topline"><h2 style="margin:0">ประวัติการส่งผลผลิต</h2><button class="btn outline small" id="exportCustomerCsv">CSV ช่วงที่เลือก</button></div><div id="customerHistory"></div></div>
-<p class="fine">รายการส่งให้ลูกค้าแยกจากบันทึกเก็บเกี่ยว รายได้คำนวณจากรายการส่งที่ระบุราคาขายแล้ว</p></section>
+<label class="field">ชื่อลูกค้า *<input id="deliveryName" list="customerNames" required maxlength="120" placeholder="ชื่อผู้สั่งซื้อ"><datalist id="customerNames"></datalist></label>
+<label class="field">ช่องทางที่ติดต่อเข้ามา<select id="orderContactChannel"><option value="">ยังไม่ระบุ</option><option value="facebook">Facebook</option><option value="phone">โทรศัพท์</option><option value="walkin">Walk in</option></select></label>
+<label class="field order-wide">รายละเอียดลูกค้า<input id="orderContactDetail" maxlength="200" placeholder="ชื่อ Facebook หรือหมายเลขโทรศัพท์"></label>
+</div></section>
+<section class="panel"><h2>รายการสินค้า</h2><p id="legacyOrderNotice" class="fine" hidden>รายการเดิมบันทึกน้ำหนักรวมไว้ สามารถแก้ไขยอดรวมเดิมได้</p>
+<div id="legacyOrderFields">
+<label class="field">น้ำหนักรวม (กก.) *<input id="deliveryWeight" type="number" min="0.001" step="0.001" inputmode="decimal"></label>
+<label class="field">ราคา / กก. (บาท)<input id="deliveryPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="ยังไม่ระบุราคา"></label>
+</div>
+<div id="orderGradeFields">
+<div class="order-product-heading"><span>สินค้า</span><span>เกรด</span><span>น้ำหนัก (กก.)</span><span>ราคา / กก.</span><span>รวม (บาท)</span><span></span></div>
+<div id="orderItemRows"></div>
+<button type="button" class="btn outline" id="addOrderItem">＋ เพิ่มรายการสินค้า</button>
+</div>
+<div class="order-basic-fields"><label class="field">ส่วนลด (บาท)<input id="deliveryDiscount" type="number" min="0" step="0.01" value="0"></label><label class="field">รับชำระแล้ว (บาท)<input id="deliveryPaid" type="number" min="0" step="0.01" value="0"></label></div>
+<section class="order-total-summary" aria-labelledby="orderSummaryTitle"><h3 id="orderSummaryTitle">สรุปยอดออร์เดอร์</h3><div id="deliveryTotalPreview" role="status" aria-atomic="true"></div></section>
+</section>
+<section class="panel"><h2>การส่งสินค้าและรีวิว</h2>
+<label class="field">วิธีการส่งสินค้า<input id="orderShipping" maxlength="200" placeholder="เช่น รับที่สวน ส่งพัสดุ หรือจัดส่งเอง"></label>
+<label class="field">รีวิว / หมายเหตุ<textarea id="orderNotes" maxlength="2000" rows="4" placeholder="รายละเอียดการจัดส่งหรือความคิดเห็นจากลูกค้า"></textarea></label>
+</section>
+<div class="actions order-form-actions"><button type="button" class="btn outline" id="cancelDelivery">ยกเลิก</button><button type="submit" class="btn" id="saveOrder">บันทึกออร์เดอร์</button></div>
+</form></section>
 <section class="page" id="finance" hidden>
 <div class="topline"><div><h1>ต้นทุนและรายได้</h1><p class="muted">สรุปรายรับ รายจ่าย และกำไรแยกตามสวน</p></div><button class="btn small" id="addExpense">＋ บันทึกค่าใช้จ่าย</button></div>
 <div class="panel"><h2>ช่วงเวลาวิเคราะห์</h2><div class="formgrid"><label class="field">รูปแบบ<select id="financePeriod"><option value="week">รายสัปดาห์</option><option value="month">รายเดือน</option></select></label><label class="field" id="financeWeekField">เลือกวันในสัปดาห์<input type="date" id="financeWeek"></label><label class="field" id="financeMonthField" hidden>เลือกเดือน<input type="month" id="financeMonth"></label></div><div class="actions" style="margin-bottom:12px"><button class="btn outline small" id="financePrev">‹ ก่อนหน้า</button><button class="btn outline small" id="financeNow">ปัจจุบัน</button><button class="btn outline small" id="financeNext">ถัดไป ›</button></div><label class="field" style="margin-bottom:0">สวน<select id="financeGarden"></select></label></div>
@@ -568,7 +605,7 @@ main{width:100%;max-width:none;margin-left:0;margin-right:0}
   <button type="button" data-page="activities"><svg class="shell-icon" aria-hidden="true"><use href="#shell-clipboard"></use></svg><span class="nav-label">รายการกิจกรรม</span></button><button type="button" data-page="finance"><svg class="shell-icon" aria-hidden="true"><use href="#shell-wallet"></use></svg><span class="nav-label">บัญชี</span></button>
   <button type="button" data-page="calendar"><svg class="shell-icon" aria-hidden="true"><use href="#shell-calendar"></use></svg><span class="nav-label">ปฏิทิน</span></button>
 
-  <button type="button" data-page="customers"><svg class="shell-icon" aria-hidden="true"><use href="#shell-users"></use></svg><span class="nav-label">ลูกค้า</span></button>
+  <button type="button" data-page="customers"><svg class="shell-icon" aria-hidden="true"><use href="#shell-users"></use></svg><span class="nav-label">ออร์เดอร์ลูกค้า</span></button>
   <p class='nav-group'>ระบบ</p>
   <button type="button" data-page="settings"><svg class="shell-icon" aria-hidden="true"><use href="#shell-settings"></use></svg><span class="nav-label">จัดการข้อมูล</span></button>
   <div class="sidebar-footer">
@@ -593,7 +630,7 @@ main{width:100%;max-width:none;margin-left:0;margin-right:0}
 <div class="panel"><div class="login-brand"><h1><span aria-hidden="true">🌱</span> สวนใจ <span class="login-version">V__SUANJAI_VERSION__</span></h1><p>ระบบบริหารจัดการสวนผลไม้ · Cloud Edition</p></div><p id="cloudGateMessage" role="status"></p><div id="cloudAuthActions" class="actions" hidden><button type="button" class="btn" id="authTabLogin">เข้าสู่ระบบ</button><button type="button" class="btn outline" id="authTabSignup" hidden>สมัครสมาชิก</button><button type="button" class="btn outline" id="authTabReset">ลืมรหัสผ่าน</button></div>
 <form id="cloudLoginForm" hidden><label class="field" for="cloudEmail">อีเมล<input id="cloudEmail" type="email" autocomplete="username" placeholder="กรอกอีเมลของคุณ" required></label><div class="field"><label for="cloudPassword">รหัสผ่าน</label><div class="login-password"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" minlength="8" required><button id="cloudPasswordToggle" type="button" aria-controls="cloudPassword" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div><button class="btn" type="submit" id="cloudLoginButton">เข้าสู่ระบบ</button></form>
 <form id="cloudSignupForm" hidden><label class="field">อีเมล<input id="signupEmail" type="email" autocomplete="email" required></label><label class="field">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label><label class="field">ยืนยันรหัสผ่าน<input id="signupConfirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn" type="submit" id="cloudSignupButton">สมัครสมาชิก</button><p class="fine">หลังสมัคร ระบบอาจส่งอีเมลยืนยันก่อนจึงจะเข้าสู่ระบบได้</p></form>
-<form id="cloudResetForm" hidden><label class="field">อีเมลบัญชี<input id="resetEmail" type="email" autocomplete="email" required></label><button class="btn" type="submit" id="cloudResetButton">ส่งลิงก์รีเซ็ตรหัสผ่าน</button></form><form id="cloudNewPasswordForm" hidden><label class="field">รหัสผ่านใหม่<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn" type="submit">บันทึกรหัสผ่านใหม่</button></form><p class="login-help">ติดต่อผู้ดูแลระบบเพื่อขอบัญชีหรือรีเซ็ตรหัสผ่าน</p></div></div></div><script src="activity-list-model.js"></script><script src="activity-list.js"></script><script src="app-shell.js"></script><script src="cloud-config.js" onerror="window.SUANJAI_CONFIG={url:'CONFIG_LOAD_FAILED',publishableKey:''}"></script><script>
+<form id="cloudResetForm" hidden><label class="field">อีเมลบัญชี<input id="resetEmail" type="email" autocomplete="email" required></label><button class="btn" type="submit" id="cloudResetButton">ส่งลิงก์รีเซ็ตรหัสผ่าน</button></form><form id="cloudNewPasswordForm" hidden><label class="field">รหัสผ่านใหม่<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn" type="submit">บันทึกรหัสผ่านใหม่</button></form><p class="login-help">ติดต่อผู้ดูแลระบบเพื่อขอบัญชีหรือรีเซ็ตรหัสผ่าน</p></div></div></div><script src="order-model-v2.js"></script><script src="order-directory.js"></script><script src="activity-list-model.js"></script><script src="activity-list.js"></script><script src="app-shell.js"></script><script src="cloud-config.js" onerror="window.SUANJAI_CONFIG={url:'CONFIG_LOAD_FAILED',publishableKey:''}"></script><script>
 'use strict';
 const TYPES={spray:{name:'ฉีดยา',icon:'🧴',color:'#52836a'},hormone:{name:'ฉีดฮอร์โมน',icon:'💧',color:'#6999ae'},fertilizer:{name:'ใส่ปุ๋ย',icon:'🌿',color:'#9a9856'},prune:{name:'ตัดแต่งกิ่ง',icon:'✂️',color:'#a87958'},water:{name:'รดน้ำ',icon:'🚿',color:'#618fc0'},harvest:{name:'เก็บผลผลิต',icon:'🧺',color:'#cf9a42'}};
 const $=id=>document.getElementById(id), KEY='suandee_orchard_v1';const nf=new Intl.NumberFormat('th-TH',{maximumFractionDigits:3});const fmt=n=>nf.format(n);const pad=n=>String(n).padStart(2,'0');function today(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}function thaiDate(s){return new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'long',year:'numeric'}).format(new Date(s+'T12:00:00'));}function thaiMonth(s){return new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'}).format(new Date(s+'-01T12:00:00'));}function uid(){return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -823,7 +860,7 @@ for(const eventName of ['input','change'])activityForm.addEventListener(eventNam
  if(event.target.validity?.valid)clearActivityError(event.target);
 });
 let savingActivity=false;
-$('entryForm').onsubmit=e=>{e.preventDefault();if(savingActivity)return;const d=collectDetail();if(MIX_TYPES.includes(selectedType)&&!validMix(selectedType,d)){const missing=[...$('mixRows').querySelectorAll('.mixName')].find(input=>!input.value.trim());if(missing){showActivityError(missing,'กรุณาระบุชื่อหรือสูตร');missing.focus();}else notify('กรุณาตรวจสอบข้อมูลส่วนผสม');return;}const prev=records.find(x=>x.id===editing);const r={id:editing||uid(),date:$('entryDate').value,type:selectedType,gardenId:$('entryGarden').value,plot:$('plot').value.trim(),notes:$('notes').value.trim(),detail:d,created:prev?.created||new Date().toISOString(),demo:prev?.demo||false};if(!gardens.some(g=>g.id===r.gardenId)){notify('กรุณาเลือกสวน');return;}const next=editing?records.map(x=>x.id===editing?r:x):[...records,r];savingActivity=true;const save=$('saveBtn'),previousLabel=save.textContent;save.disabled=true;save.textContent='กำลังบันทึก…';try{if(!persist(next))return;}finally{savingActivity=false;save.disabled=false;save.textContent=previousLabel;}const wasEdit=!!editing,returnPage=activityReturnPage;$('dashGarden').value=r.gardenId;resetForm();$('dashMonth').value=r.date.slice(0,7);show(returnPage||(wasEdit?'activities':'dashboard'));notify(wasEdit?'แก้ไขข้อมูลแล้ว':'บันทึกกิจกรรมสำเร็จ');};
+$('entryForm').onsubmit=e=>{e.preventDefault();if(savingActivity)return;const d=collectDetail();if(MIX_TYPES.includes(selectedType)&&!validMix(selectedType,d)){const missing=[...$('mixRows').querySelectorAll('.mixName')].find(input=>!input.value.trim());if(missing){showActivityError(missing,'กรุณาระบุชื่อหรือสูตร');missing.focus();}else notify('กรุณาตรวจสอบข้อมูลส่วนผสม');return;}const prev=records.find(x=>x.id===editing);const r={id:editing||uid(),date:$('entryDate').value,type:selectedType,gardenId:$('entryGarden').value,plot:$('plot').value.trim(),notes:$('notes').value.trim(),detail:d,created:prev?.created||new Date().toISOString(),demo:prev?.demo||false};if(!gardens.some(g=>g.id===r.gardenId)){notify('กรุณาเลือกสวน');return;}const next=editing?records.map(x=>x.id===editing?r:x):[...records,r];savingActivity=true;const save=$('saveBtn'),previousLabel=save.textContent;save.disabled=true;save.textContent='กำลังบันทึก…';try{if(!persist(next))return;}finally{savingActivity=false;save.disabled=false;save.textContent=previousLabel;}const wasEdit=!!editing;$('dashGarden').value=r.gardenId;resetForm();$('dashMonth').value=r.date.slice(0,7);show('activities');notify(wasEdit?'แก้ไขข้อมูลแล้ว':'บันทึกกิจกรรมสำเร็จ');};
 function sorted(rs){return [...rs].sort((a,b)=>b.date.localeCompare(a.date)||String(b.created).localeCompare(String(a.created)));}function desc(r){const d=r.detail||{};switch(r.type){case 'spray':case 'hormone':case 'fertilizer':return mixItems(r.type,d).map(x=>`${x.name}${x.amount!=null?' '+fmt(x.amount)+' '+x.unit:''}`).join(' + ')+(r.type==='fertilizer'?'':' / น้ำรวม '+fmt(d.waterVolume)+' ลิตร');case 'prune':return d.trees!=null?`${fmt(d.trees)} ต้น`:'ตัดแต่งกิ่ง';case 'water':return [d.minutes!=null?`${fmt(d.minutes)} นาที`:'',d.liters!=null?`${fmt(d.liters)} ลิตร`:''].filter(Boolean).join(' · ')||'รดน้ำ';case 'harvest':return (d.items||[]).map(x=>`${x.group}${x.grade?' '+x.grade:''}: ${fmt(x.weight)} กก.`).join(' · ');}}
 function entries(el,rs,actions){el.innerHTML=rs.length?rs.map(r=>`<div class="entry"><div class="em">${TYPES[r.type].icon}</div><div class="info"><h3>${TYPES[r.type].name}${r.demo?' <span class="muted">(ตัวอย่าง)</span>':''}</h3><p>${esc(desc(r))}</p><p class="muted">${thaiDate(r.date)} · ${esc(gardenName(r.gardenId))}${r.plot?' · '+esc(r.plot):''}</p>${r.notes?`<p class="muted">${esc(r.notes)}</p>`:''}</div>${actions?`<div class="edits"><button data-edit="${esc(r.id)}">แก้ไข</button><button class="del" data-delete="${esc(r.id)}">ลบ</button></div>`:''}</div>`).join(''):'<div class="empty">ยังไม่มีรายการในช่วงที่เลือก</div>';if(actions){el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecord(b.dataset.edit));el.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('ยืนยันลบกิจกรรมนี้?')&&persist(records.filter(r=>r.id!==b.dataset.delete))){activityList.render();notify('ลบรายการแล้ว');}});}}
 function chart(el,items){const max=Math.max(1,...items.map(x=>x.value));el.innerHTML=items.map(x=>`<div class="chartrow"><span class="name">${esc(x.name)}</span><div class="bar"><i style="width:${100*x.value/max}%;background:${x.color}"></i></div><span class="value">${fmt(x.value)}</span></div>`).join('');el.setAttribute('aria-label',items.map(x=>`${x.name} ${fmt(x.value)}`).join(', '));}
@@ -969,8 +1006,8 @@ $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=asyn
 $('demoBtn').onclick=()=>{if(records.some(r=>r.demo)){notify('มีข้อมูลตัวอย่างอยู่แล้ว');return;}const m=today().slice(0,7);const data=[['spray',1,{ingredients:[{name:'ตัวอย่างยา A',amount:20,unit:'มล.'},{name:'ตัวอย่างยา B',amount:10,unit:'กรัม'}],waterVolume:20}],['hormone',2,{ingredients:[{name:'ตัวอย่างฮอร์โมน A',amount:10,unit:'มล.'},{name:'ตัวอย่างฮอร์โมน B',amount:5,unit:'มล.'}],waterVolume:20}],['fertilizer',2,{ingredients:[{name:'ตัวอย่างปุ๋ย A',amount:5,unit:'กก.'},{name:'ตัวอย่างส่วนประกอบ B',amount:1,unit:'กก.'}]}],['prune',3,{trees:12}],['water',3,{minutes:30,liters:100}],['water',4,{minutes:25}],['spray',5,{product:'ตัวอย่างยา C',amount:15,unit:'กรัม',waterVolume:20}],['harvest',6,{items:[{group:'เบอร์ช่อ',grade:'1',weight:45},{group:'เบอร์รอง',grade:'2',weight:18}]}],['water',6,{minutes:40}],['harvest',7,{items:[{group:'เบอร์ช่อ',grade:'2',weight:32},{group:'เบอร์รอง',grade:'3',weight:12}]}]];const sample=data.map(([type,day,detail])=>({id:uid(),date:`${m}-${pad(Math.min(day,Number(today().slice(-2))))}`,type,detail,gardenId:$('dashGarden').value||gardens[0].id,plot:'แปลงตัวอย่าง',notes:'ข้อมูลสมมติสำหรับทดลองระบบเท่านั้น',demo:true,created:new Date().toISOString()}));if(persist([...records,...sample])){$('dashMonth').value=m;show('dashboard');notify('เพิ่มข้อมูลตัวอย่าง 10 รายการแล้ว');}};$('removeDemo').onclick=()=>{if(persist(records.filter(r=>!r.demo))){show('settings');notify('ลบข้อมูลตัวอย่างแล้ว');}};
 
 function normalizeCustomer(s){return s.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase();}
-function validDelivery(r,gs=gardens){if(!r||typeof r.id!=='string'||!r.id||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||typeof r.name!=='string'||!r.name.trim()||r.name.length>120||!gs.some(g=>g.id===r.gardenId)||typeof r.weight!=='number'||!Number.isFinite(r.weight)||r.weight<=0)return false;const d=new Date(r.date+'T12:00:00'),price=r.pricePerKg??null,discount=r.discount??0,paid=r.paidAmount??0;if(!Number.isFinite(d.getTime())||localISO(d)!==r.date||!(price===null||(typeof price==='number'&&Number.isFinite(price)&&price>=0))||typeof discount!=='number'||!Number.isFinite(discount)||discount<0||typeof paid!=='number'||!Number.isFinite(paid)||paid<0)return false;if(price===null)return discount===0&&paid===0;const total=r.weight*price-discount;return total>=0&&paid<=total+0.000001;}
-function deliveryTotal(r){return typeof r.pricePerKg==='number'?Math.max(0,r.weight*r.pricePerKg-(r.discount||0)):null;}
+function validDelivery(r,gs=gardens){if(!r||!OrderModel.validExtras(r))return false;if(!r||typeof r.id!=='string'||!r.id||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||typeof r.name!=='string'||!r.name.trim()||r.name.length>120||!gs.some(g=>g.id===r.gardenId)||typeof r.weight!=='number'||!Number.isFinite(r.weight)||r.weight<=0)return false;const d=new Date(r.date+'T12:00:00'),price=r.pricePerKg??null,discount=r.discount??0,paid=r.paidAmount??0;if(!Number.isFinite(d.getTime())||localISO(d)!==r.date||!(price===null||(typeof price==='number'&&Number.isFinite(price)&&price>=0))||typeof discount!=='number'||!Number.isFinite(discount)||discount<0||typeof paid!=='number'||!Number.isFinite(paid)||paid<0)return false;if(price===null)return discount===0&&paid===0;const total=r.weight*price-discount;return total>=0&&paid<=total+0.000001;}
+function deliveryTotal(r){return r.orderItems?Math.max(0,OrderModel.totals(r.orderItems).gross-(r.discount||0)):typeof r.pricePerKg==='number'?Math.max(0,r.weight*r.pricePerKg-(r.discount||0)):null;}
 function deliveryDue(r){const t=deliveryTotal(r);return t===null?null:Math.max(0,t-(r.paidAmount||0));}
 function paymentLabel(r){const t=deliveryTotal(r);if(t===null)return '<span class="status-pill unknown">ยังไม่ระบุราคา</span>';const due=deliveryDue(r);return due<=0.000001?'<span class="status-pill">ชำระครบแล้ว</span>':(r.paidAmount||0)>0?'<span class="status-pill due">ชำระบางส่วน</span>':'<span class="status-pill due">ค้างชำระ</span>';}
 function money(n){return new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:2}).format(Number(n)||0);}
@@ -978,19 +1015,162 @@ const EXPENSE_CATEGORIES={electricity:'ค่าไฟฟ้า',equipment:'อ�
 function validExpense(r,gs=gardens){if(!r||typeof r.id!=='string'||!r.id||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!gs.some(g=>g.id===r.gardenId)||!Object.hasOwn(EXPENSE_CATEGORIES,r.category)||typeof r.item!=='string'||!r.item.trim()||r.item.length>160||typeof r.amount!=='number'||!Number.isFinite(r.amount)||r.amount<=0)return false;const d=new Date(r.date+'T12:00:00');const opt=x=>x==null||(typeof x==='number'&&Number.isFinite(x)&&x>=0);return Number.isFinite(d.getTime())&&localISO(d)===r.date&&opt(r.quantity)&&opt(r.unitPrice)&&(r.unit==null||typeof r.unit==='string')&&(r.notes==null||typeof r.notes==='string');}
 function localISO(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
 function shiftDate(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return localISO(d);}
-function customerBounds(mode,anchor){if(mode==='week'){const d=new Date(anchor+'T12:00:00'),start=shiftDate(anchor,-((d.getDay()+6)%7));return [start,shiftDate(start,6)];}const [y,m]=anchor.split('-').map(Number);return [anchor+'-01',localISO(new Date(y,m,0,12))];}
-function customerRows(){const mode=$('customerPeriod').value,anchor=mode==='week'?($('customerWeek').value||today()):($('customerMonth').value||today().slice(0,7)),[start,end]=customerBounds(mode,anchor),gid=$('customerGarden').value,key=$('customerFilter').value;return {start,end,rows:deliveries.filter(r=>r.date>=start&&r.date<=end&&inGarden(r,gid)&&(!key||normalizeCustomer(r.name)===key))};}
+function customerBounds(mode,anchor){if(mode==='all'){const dates=deliveries.map(r=>r.date).sort();return [dates[0]||today(),dates.at(-1)||today()];}if(mode==='week'){const d=new Date(anchor+'T12:00:00'),start=shiftDate(anchor,-((d.getDay()+6)%7));return [start,shiftDate(start,6)];}const [y,m]=anchor.split('-').map(Number);return [anchor+'-01',localISO(new Date(y,m,0,12))];}
+function customerRows(){
+ const mode=$('customerPeriod').value;
+ const [start,end]=OrderModel.dateBounds(mode,today(),$('orderStart').value,$('orderEnd').value);
+ const rows=OrderModel.filter(deliveries,{start,end,garden:$('customerGarden').value,customer:$('customerFilter').value,search:$('orderSearch').value},normalizeCustomer);
+ return {start,end,rows};
+}
 function customerStats(rs){const by=new Map();for(const r of rs){const key=normalizeCustomer(r.name),g=by.get(key)||{name:r.name,weight:0,count:0};g.weight+=r.weight;g.count++;by.set(key,g);}return {weight:rs.reduce((a,r)=>a+r.weight,0),count:by.size,trips:rs.length,groups:[...by.values()].sort((a,b)=>b.weight-a.weight||a.name.localeCompare(b.name,'th'))};}
 function refreshCustomers(){const names=new Map();deliveries.forEach(r=>{const k=normalizeCustomer(r.name);if(!names.has(k))names.set(k,r.name);});const old=$('customerFilter').value,options=[...names.entries()].sort((a,b)=>a[1].localeCompare(b[1],'th'));$('customerFilter').innerHTML='<option value="">ลูกค้าทั้งหมด</option>'+options.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');$('customerFilter').value=names.has(old)?old:'';$('customerNames').innerHTML=options.map(([k,n])=>`<option value="${esc(n)}"></option>`).join('');}
-function openDelivery(r){refreshCustomers();deliveryEditing=r?.id||null;$('deliveryFormTitle').textContent=r?'แก้ไขการส่งผลผลิต':'บันทึกการส่งผลผลิต';$('deliveryDate').value=r?.date||today();$('deliveryGarden').value=r?.gardenId||$('customerGarden').value||gardens[0].id;$('deliveryName').value=r?.name||'';$('deliveryWeight').value=r?.weight??'';$('deliveryPrice').value=r?.pricePerKg??'';$('deliveryDiscount').value=r?.discount??0;$('deliveryPaid').value=r?.paidAmount??0;$('deliveryForm').hidden=false;updateDeliveryPreview();$('deliveryName').focus();}
-function closeDelivery(){deliveryEditing=null;$('deliveryForm').hidden=true;$('deliveryForm').reset();updateDeliveryPreview();}
-function updateDeliveryPreview(){const w=Number($('deliveryWeight').value),p=$('deliveryPrice').value===''?null:Number($('deliveryPrice').value),d=Number($('deliveryDiscount').value||0),paid=Number($('deliveryPaid').value||0);if(p===null||!Number.isFinite(w)||w<=0){$('deliveryTotalPreview').textContent='กรอกราคาขายและน้ำหนักเพื่อคำนวณยอดรายได้';return;}const gross=w*p,total=gross-d,due=total-paid;$('deliveryTotalPreview').textContent=`ยอดขาย ${money(gross)} · ส่วนลด ${money(d)} · ยอดสุทธิ ${money(total)} · รับแล้ว ${money(paid)} · ค้าง ${money(Math.max(0,due))}`;}
-function renderCustomers(){refreshCustomers();const week=$('customerPeriod').value==='week';$('customerWeekField').hidden=!week;$('customerMonthField').hidden=week;const {start,end,rows}=customerRows(),st=customerStats(rows);$('customerRange').textContent=`${thaiDate(start)} – ${thaiDate(end)} · ${$('customerGarden').value?gardenName($('customerGarden').value):'ทุกสวน'}`;$('customerTotal').textContent=fmt(st.weight);$('customerCount').textContent=fmt(st.count);$('customerTrips').textContent=fmt(st.trips);$('customerAvg').textContent=fmt(st.trips?st.weight/st.trips:0);chart($('customerChart'),st.groups.map(g=>({name:g.name,value:g.weight,color:'#52836a'})));if(!rows.length)$('customerChart').innerHTML='<div class="empty">ยังไม่มีข้อมูลในช่วงที่เลือก</div>';$('customerTable').innerHTML=st.groups.length?'<div class="tablelike" style="margin-top:12px">'+st.groups.map(g=>`<span>${esc(g.name)} · ${fmt(g.count)} รายการ</span><strong>${fmt(g.weight)} กก.</strong>`).join('')+'</div>':'';const vals=[];for(let d=start;d<=end;d=shiftDate(d,1))vals.push({d,w:rows.filter(r=>r.date===d).reduce((s,r)=>s+r.weight,0)});const max=Math.max(1,...vals.map(x=>x.w));$('customerDaily').innerHTML=vals.map(x=>`<div class="daycol" title="${thaiDate(x.d)}: ${fmt(x.w)} กก."><i style="height:${100*x.w/max}%"></i></div>`).join('');$('customerDaily').setAttribute('aria-label',vals.map(x=>`${thaiDate(x.d)} ${fmt(x.w)} กก.`).join(', '));$('customerAxis').innerHTML=vals.filter((x,i)=>week||i===0||i===vals.length-1||[6,13,20].includes(i)).map(x=>`<span>${Number(x.d.slice(-2))}</span>`).join('');$('customerHistory').innerHTML=rows.length?[...rows].sort((a,b)=>b.date.localeCompare(a.date)||String(b.created||'').localeCompare(String(a.created||''))).map(r=>`<div class="entry"><div class="em">♙</div><div class="info"><h3>${esc(r.name)}</h3><p><strong>${fmt(r.weight)} กก.</strong></p><p>${deliveryTotal(r)===null?'ยังไม่ระบุราคา':money(deliveryTotal(r))+' · '+paymentLabel(r)}</p><p class="muted">${thaiDate(r.date)} · ${esc(gardenName(r.gardenId))}</p></div><div class="edits"><button data-delivery-edit="${esc(r.id)}">แก้ไข</button><button class="del" data-delivery-delete="${esc(r.id)}">ลบ</button></div></div>`).join(''):'<div class="empty">ยังไม่มีรายการส่งผลผลิต</div>';$('customerHistory').querySelectorAll('[data-delivery-edit]').forEach(b=>b.onclick=()=>{openDelivery(deliveries.find(r=>r.id===b.dataset.deliveryEdit));$('deliveryForm').scrollIntoView({block:'start'});});$('customerHistory').querySelectorAll('[data-delivery-delete]').forEach(b=>b.onclick=()=>{if(confirm('ยืนยันลบรายการส่งผลผลิตนี้?')&&persist(records,gardens,deliveries.filter(r=>r.id!==b.dataset.deliveryDelete))){if(deliveryEditing===b.dataset.deliveryDelete)closeDelivery();renderCustomers();notify('ลบรายการแล้ว');}});}
-function moveCustomerPeriod(n){if($('customerPeriod').value==='week')$('customerWeek').value=shiftDate($('customerWeek').value||today(),n*7);else{const [y,m]=($('customerMonth').value||today().slice(0,7)).split('-').map(Number);$('customerMonth').value=localISO(new Date(y,m-1+n,1,12)).slice(0,7);}renderCustomers();}
-$('customerWeek').value=today();$('customerMonth').value=today().slice(0,7);['customerPeriod','customerWeek','customerMonth','customerGarden','customerFilter'].forEach(id=>$(id).onchange=renderCustomers);$('customerPrev').onclick=()=>moveCustomerPeriod(-1);$('customerNext').onclick=()=>moveCustomerPeriod(1);$('customerNow').onclick=()=>{$('customerWeek').value=today();$('customerMonth').value=today().slice(0,7);renderCustomers();};$('addDelivery').onclick=()=>openDelivery();$('cancelDelivery').onclick=closeDelivery;
+let legacyOrder=false;
+function orderItemsFromForm(){
+ return [...$('orderItemRows').children].map(row=>({
+  id:row.dataset.itemId,productName:row.querySelector('.order-product-name').value.trim(),
+  group:row.querySelector('.order-product-grade').value,
+  weight:Number(row.querySelector('.order-product-weight').value),
+  pricePerKg:Number(row.querySelector('.order-product-price').value)
+ }));
+}
+function addOrderItem(item={}){
+ const row=document.createElement('div');
+ row.className='order-product-row';
+ row.dataset.itemId=item.id||uid();
+ row.innerHTML='<label class="field"><span class="order-mobile-label">สินค้า</span><input class="order-product-name" aria-label="ชื่อสินค้า" maxlength="120" placeholder="เช่น สละ มะม่วง" value="'+esc(item.productName||'')+'"></label>'+
+  '<label class="field"><span class="order-mobile-label">เกรด</span><select class="order-product-grade" aria-label="เกรดสินค้า">'+['เบอร์ช่อ','เบอร์รอง','คัดพิเศษ','เกรดปกติ'].map(group=>'<option '+(group===item.group?'selected':'')+'>'+group+'</option>').join('')+'</select></label>'+
+  '<label class="field"><span class="order-mobile-label">น้ำหนัก (กก.)</span><input class="order-product-weight" aria-label="น้ำหนักสินค้า (กก.)" type="number" min="0.001" step="0.001" required inputmode="decimal" placeholder="0.000" value="'+esc(item.weight??'')+'"></label>'+
+  '<label class="field"><span class="order-mobile-label">ราคา / กก.</span><input class="order-product-price" aria-label="ราคาสินค้าต่อกิโลกรัม" type="number" min="0" step="0.01" required inputmode="decimal" placeholder="0.00" value="'+esc(item.pricePerKg??'')+'"></label>'+
+  '<output class="order-item-total"></output><button type="button" class="order-item-remove" aria-label="ลบรายการสินค้า" title="ลบรายการสินค้า"><svg class="shell-icon" aria-hidden="true"><use href="#shell-trash"></use></svg></button>';
+ $('orderItemRows').append(row);
+ row.querySelector('.order-item-remove').onclick=()=>{
+  if($('orderItemRows').children.length===1){notify('ต้องมีสินค้าอย่างน้อยหนึ่งรายการ');return;}
+  const next=row.nextElementSibling||row.previousElementSibling;
+  row.remove();updateDeliveryPreview();next.querySelector('input').focus();
+ };
+ row.addEventListener('input',updateDeliveryPreview);
+ row.addEventListener('change',updateDeliveryPreview);
+ updateDeliveryPreview();
+ return row;
+}
+$('addOrderItem').onclick=()=>addOrderItem().querySelector('input').focus();
+function openDelivery(r){
+ if(!Cloud.canWrite()){notify('บัญชีนี้ยังไม่พร้อมแก้ไขข้อมูล');return;}
+ refreshCustomers();
+ deliveryEditing=r?.id||null;
+ legacyOrder=Boolean(r&&!r.orderItems);
+ $('deliveryForm').reset();
+ $('deliveryFormTitle').textContent=r?'แก้ไขออร์เดอร์':'เพิ่มออร์เดอร์';
+ $('deliveryDate').value=r?.date||today();
+ $('deliveryGarden').value=r?.gardenId||$('customerGarden').value||gardens[0].id;
+ $('deliveryName').value=r?.name||'';
+ $('deliveryWeight').value=r?.weight??'';
+ $('deliveryPrice').value=r?.pricePerKg??'';
+ $('deliveryDiscount').value=r?.discount??0;
+ $('deliveryPaid').value=r?.paidAmount??0;
+ $('orderContactChannel').value=r?.contactChannel||'';
+ $('orderContactDetail').value=r?.contactDetail||'';
+ $('orderShipping').value=r?.shippingMethod||'';
+ $('orderNotes').value=r?.notes||'';
+ $('orderItemRows').replaceChildren();
+ if(!legacyOrder)(r?.orderItems?.length?r.orderItems:[{}]).forEach(item=>addOrderItem(item));
+ $('legacyOrderFields').hidden=$('legacyOrderNotice').hidden=!legacyOrder;
+ $('orderGradeFields').hidden=legacyOrder;
+ $('deliveryWeight').required=legacyOrder;
+ $('deliveryForm').hidden=false;
+ show('orderEditor');
+ updateDeliveryPreview();
+ $('deliveryName').focus();
+}
+function closeDelivery(){
+ deliveryEditing=null;
+ $('deliveryForm').hidden=true;
+ $('deliveryForm').reset();
+ show('customers');
+}
+function updateDeliveryPreview(){
+ const totals=legacyOrder?{weight:Number($('deliveryWeight').value),gross:Number($('deliveryWeight').value)*Number($('deliveryPrice').value)}:OrderModel.totals(orderItemsFromForm());
+ for(const row of $('orderItemRows').children){
+  const weight=Number(row.querySelector('.order-product-weight').value||0);
+  const price=Number(row.querySelector('.order-product-price').value||0);
+  row.querySelector('.order-item-total').textContent=money(weight*price);
+ }
+ if(legacyOrder&&$('deliveryPrice').value===''){
+  $('deliveryTotalPreview').textContent='ยังไม่ระบุราคาขาย';
+  return;
+ }
+ const discount=Number($('deliveryDiscount').value||0),paid=Number($('deliveryPaid').value||0);
+ $('deliveryTotalPreview').innerHTML='<dl class="order-total-values">'+[
+  ['น้ำหนักรวม',fmt(totals.weight)+' กก.'],
+  ['ยอดขาย',money(totals.gross)],
+  ['ยอดสุทธิ',money(totals.gross-discount)],
+  ['ยอดคงเหลือ',money(totals.gross-discount-paid)]
+ ].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';
+}
+function renderCustomers(resetPage=false){
+ refreshCustomers();
+ const healthy=storageOK&&Cloud.readHealthy();
+ $('orderLoadState').hidden=healthy;
+ $('orderKpis').hidden=$('orderWorkspace').hidden=!healthy;
+ if(!healthy){
+ const failed=!storageOK||Cloud.readState()==='error';
+ $('orderLoadState').classList.toggle('orders-loading',!failed);
+ $('orderLoadState').textContent=failed?'ไม่สามารถโหลดรายการออร์เดอร์ได้ กรุณาตรวจสอบพื้นที่จัดเก็บหรือสถานะ Cloud ในหน้าจัดการข้อมูล':'กำลังตรวจสอบข้อมูลออร์เดอร์และ Cloud…';
+ return;
+}
+ const custom=$('customerPeriod').value==='custom';
+ $('orderStartField').hidden=$('orderEndField').hidden=!custom;
+ const {start,end,rows}=customerRows(),stats=customerStats(rows);
+ $('orderDateError').hidden=!(start&&end&&start>end);
+ $('customerRange').textContent=(start?thaiDate(start):'ทั้งหมด')+(end?' – '+thaiDate(end):'');
+ $('customerTotal').textContent=fmt(stats.weight);
+ $('customerCount').textContent=fmt(stats.count);
+ $('customerTrips').textContent=fmt(stats.trips);
+ $('customerAvg').textContent=fmt(stats.trips?stats.weight/stats.trips:0);
+ chart($('customerChart'),stats.groups.map(group=>({name:group.name,value:group.weight,color:'#52836a'})));
+ if(!rows.length)$('customerChart').innerHTML='<p class="empty">ไม่มีข้อมูลตามตัวกรองที่เลือก</p>';
+ $('customerTable').innerHTML='';
+ const dates=[...new Set(rows.map(order=>order.date))].sort();
+ const values=dates.map(date=>({date,weight:rows.filter(order=>order.date===date).reduce((sum,order)=>sum+order.weight,0)}));
+ const max=Math.max(1,...values.map(value=>value.weight));
+ $('customerDaily').innerHTML=values.map(value=>'<div class="daycol" title="'+esc(thaiDate(value.date))+': '+fmt(value.weight)+' กก."><i style="height:'+100*value.weight/max+'%"></i></div>').join('')||'<p class="empty">ไม่มีข้อมูลตามตัวกรองที่เลือก</p>';
+ $('customerDaily').setAttribute('aria-label',values.map(value=>thaiDate(value.date)+' '+fmt(value.weight)+' กก.').join(', ')||'ไม่มีข้อมูล');
+ $('customerAxis').innerHTML=values.filter((value,index)=>index===0||index===values.length-1).map(value=>'<span>'+esc(thaiDate(value.date))+'</span>').join('');
+ orderDirectory.render(rows,resetPage);
+}
+let orderSearchTimer;
+for(const id of ['customerPeriod','orderStart','orderEnd','customerGarden','customerFilter'])$(id).onchange=()=>renderCustomers(true);
+$('orderSearch').oninput=()=>{clearTimeout(orderSearchTimer);orderSearchTimer=setTimeout(()=>renderCustomers(true),250);};
+function resetOrderFilters(){
+ clearTimeout(orderSearchTimer);
+ for(const id of ['orderSearch','orderStart','orderEnd','customerGarden','customerFilter'])$(id).value='';
+ $('customerPeriod').value='all';
+ renderCustomers(true);
+}
+$('resetOrderFilters').onclick=$('orderEmptyReset').onclick=resetOrderFilters;
+$('addDelivery').onclick=$('orderEmptyAdd').onclick=()=>openDelivery();
+$('cancelDelivery').onclick=$('backToOrders').onclick=closeDelivery;
 ['deliveryWeight','deliveryPrice','deliveryDiscount','deliveryPaid'].forEach(id=>$(id).addEventListener('input',updateDeliveryPreview));
-$('deliveryForm').onsubmit=e=>{e.preventDefault();const name=$('deliveryName').value.trim().replace(/\s+/g,' '),existing=deliveries.find(r=>normalizeCustomer(r.name)===normalizeCustomer(name)),old=deliveries.find(r=>r.id===deliveryEditing),r={id:deliveryEditing||uid(),name:existing?.name||name,date:$('deliveryDate').value,gardenId:$('deliveryGarden').value,weight:Number($('deliveryWeight').value),pricePerKg:$('deliveryPrice').value===''?null:Number($('deliveryPrice').value),discount:Number($('deliveryDiscount').value||0),paidAmount:Number($('deliveryPaid').value||0),created:old?.created||new Date().toISOString()};if(!validDelivery(r)){notify('กรุณาตรวจสอบชื่อ วันที่ สวน ราคา ส่วนลด และยอดรับชำระ');return;}const next=deliveryEditing?deliveries.map(x=>x.id===deliveryEditing?r:x):[...deliveries,r];if(persist(records,gardens,next)){closeDelivery();$('customerWeek').value=r.date;$('customerMonth').value=r.date.slice(0,7);$('customerGarden').value='';$('customerFilter').value='';renderCustomers();notify('บันทึกการส่งผลผลิตแล้ว');}};
-$('exportCustomerCsv').onclick=()=>{const {start,end,rows}=customerRows(),data=[['รหัสรายการ','วันที่','ชื่อลูกค้า','รหัสสวน','ชื่อสวน','จำนวน (กก.)','ราคา/กก.','ส่วนลด','ยอดขายสุทธิ','รับชำระแล้ว','ค้างชำระ'],...rows.map(r=>[r.id,r.date,r.name,r.gardenId,gardenName(r.gardenId),r.weight,r.pricePerKg??'',r.discount??0,deliveryTotal(r)??'',r.paidAmount??0,deliveryDue(r)??''])];download(`suanjai-customers-${start}-${end}.csv`,'\ufeff'+data.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');};
+$('deliveryForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!Cloud.canWrite())return;
+ const name=$('deliveryName').value.trim().replace(/\s+/g,' ');
+ const existing=deliveries.find(r=>normalizeCustomer(r.name)===normalizeCustomer(name));
+ const old=deliveries.find(r=>r.id===deliveryEditing);
+ const items=orderItemsFromForm(),totals=OrderModel.totals(items);
+ if(!legacyOrder&&!OrderModel.validItems(items)){notify('กรอกน้ำหนักและราคาสินค้าให้ครบทุกแถว');return;}
+ const r={...old,id:deliveryEditing||uid(),name:existing?.name||name,date:$('deliveryDate').value,gardenId:$('deliveryGarden').value,
+  weight:legacyOrder?Number($('deliveryWeight').value):totals.weight,
+  pricePerKg:legacyOrder?($('deliveryPrice').value===''?null:Number($('deliveryPrice').value)):totals.pricePerKg,
+  discount:Number($('deliveryDiscount').value||0),paidAmount:Number($('deliveryPaid').value||0),
+  contactChannel:$('orderContactChannel').value,contactDetail:$('orderContactDetail').value.trim(),
+  shippingMethod:$('orderShipping').value.trim(),notes:$('orderNotes').value.trim(),
+  created:old?.created||new Date().toISOString(),...(!legacyOrder?{orderItems:items}:{})};
+ if(!validDelivery(r)){notify('กรุณาตรวจสอบข้อมูล น้ำหนัก ราคา ส่วนลด และยอดรับชำระ');return;}
+ const next=deliveryEditing?deliveries.map(x=>x.id===deliveryEditing?r:x):[...deliveries,r];
+ if(persist(records,gardens,next)){closeDelivery();notify('บันทึกออร์เดอร์แล้ว');}
+};
+$('exportCustomerCsv').onclick=()=>{const {start,end,rows}=customerRows(),data=[['รหัสรายการ','วันที่','ชื่อลูกค้า','รหัสสวน','ชื่อสวน','จำนวน (กก.)','ราคา/กก.','ส่วนลด','ยอดขายสุทธิ','รับชำระแล้ว','ค้างชำระ','เบอร์ช่อ (กก.)','ราคาเบอร์ช่อ/กก.','เบอร์รอง (กก.)','ราคาเบอร์รอง/กก.','ช่องทางที่ติดต่อเข้ามา','รายละเอียดลูกค้า','วิธีส่งสินค้า','รีวิว / หมายเหตุ','รายการสินค้า'],...rows.map(r=>[r.id,r.date,r.name,r.gardenId,gardenName(r.gardenId),r.weight,r.pricePerKg??'',r.discount??0,deliveryTotal(r)??'',r.paidAmount??0,deliveryDue(r)??'',r.orderItems? r.orderItems.filter(x=>x.group==='เบอร์ช่อ').reduce((sum,x)=>sum+x.weight,0):'',r.orderItems? r.orderItems.filter(x=>x.group==='เบอร์ช่อ').map(x=>x.pricePerKg).join(' / '):'',r.orderItems? r.orderItems.filter(x=>x.group==='เบอร์รอง').reduce((sum,x)=>sum+x.weight,0):'',r.orderItems? r.orderItems.filter(x=>x.group==='เบอร์รอง').map(x=>x.pricePerKg).join(' / '):'',r.contactChannel||'',r.contactDetail||'',r.shippingMethod||'',r.notes||'',r.orderItems?JSON.stringify(r.orderItems):''])];download(`suanjai-customers-${start}-${end}.csv`,'\ufeff'+data.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');};
 
 
 // Finance / expenses and sale revenue
@@ -1072,7 +1252,8 @@ const Cloud=(()=>{
  const empty=()=>({version:6,gardens:[defaultGarden()],records:[],deliveries:[],expenses:[],tasks:[]});
  const normalize=d=>({version:6,gardens:d.gardens,records:d.records,deliveries:d.deliveries||[],expenses:d.expenses||[],tasks:d.tasks||[]});
  const dataNow=()=>normalize({gardens,records,deliveries,expenses,tasks});
- const status=(msg,state='error')=>{const el=$('cloudStatus');if(el)el.textContent=msg;window.AppShell?.setCloudStatus(msg,state);};
+ let cloudReadState='loading';
+const status=(msg,state='error')=>{if(state==='error')cloudReadState='error';else if(state==='syncing'||state==='checking')cloudReadState='loading';const el=$('cloudStatus');if(el)el.textContent=msg;window.AppShell?.setCloudStatus(msg,state);};
  const gate=(on,msg='')=>{ $('cloudGate').hidden=!on;for(const el of document.querySelectorAll('body > header,body > main,body > nav'))el.inert=on; window.AppShell?.setGate(on); $('cloudGateMessage').textContent=msg;};
  const showConflict=(remote)=>{conflict=remote; $('cloudConflict').hidden=false; status('ข้อมูลต่างกันระหว่างอุปกรณ์ — ต้องเลือกวิธีแก้ไข');};
  const clearConflict=()=>{conflict=null;$('cloudConflict').hidden=true;};
@@ -1091,7 +1272,7 @@ const Cloud=(()=>{
  async function writeRemote(snap){const body={owner_id:workspaceOwnerId||session.user.id,revision:snap.base+1,last_op:snap.op,payload:snap.data};if(new TextEncoder().encode(JSON.stringify(snap.data)).length>2800000)throw Error('ข้อมูลเกินขนาดที่รองรับ กรุณาสำรองและติดต่อผู้ดูแล');try{const rows=await api(endpoint+(snap.base?'?owner_id=eq.'+encodeURIComponent(workspaceOwnerId||session.user.id)+'&revision=eq.'+snap.base:''),{method:snap.base?'PATCH':'POST',body,prefer:'return=representation'});return rows?.[0]||null;}catch(e){if(e.status===409)return null;throw e;}}
  function acknowledge(snap,remote){if(!env)return;const same=env.op===snap.op;saveEnv({...env,base:remote.revision,dirty:!same, syncedAt:new Date().toISOString()});status(same?'ซิงก์สำเร็จ • '+new Date().toLocaleTimeString('th-TH'):'มีข้อมูลใหม่รอซิงก์',same?'connected':'pending');if(!same)schedule();}
  function acceptRemote(remote){saveEnv({base:remote.revision,op:remote.last_op||uid(),dirty:false,data:normalize(remote.payload),syncedAt:new Date().toISOString()});apply(env.data);refresh();gate(false);status('ซิงก์สำเร็จ • '+new Date().toLocaleTimeString('th-TH'),'connected');}
- function formsOpen(){return ['gardenEditor','deliveryForm','expenseForm','taskForm'].some(id=>!$(id).hidden)||!$('record').hidden;}
+ function formsOpen(){return ['gardenEditor','orderEditor','expenseForm','taskForm'].some(id=>!$(id).hidden)||!$('record').hidden;}
  async function sync(manual=false){if(!ready||!session||!locked||busy||reauth||cacheBlocked)return;if(conflict){status('ข้อมูลขัดแย้ง • ไปที่จัดการข้อมูลเพื่อแก้ไข');return;}if(!navigator.onLine){status(env?.dirty?'ออฟไลน์ • มีข้อมูลรอซิงก์':'ออฟไลน์ • ใช้ข้อมูลในเครื่อง','offline');return;}busy=true;status('กำลังซิงก์…','syncing');try{const remote=await readRemote();gate(false);if(!env){acceptRemote(remote);return;}if(env.dirty){const snap=env;if(remote.last_op===snap.op&&remote.revision>snap.base){acknowledge(snap,remote);return;}if(remote.revision!==snap.base){showConflict(remote);return;}const result=await writeRemote(snap);if(!result){const latest=await readRemote();if(latest.last_op===snap.op){acknowledge(snap,latest);return;}showConflict(latest);return;}acknowledge(snap,result);}else if(remote.revision!==env.base){if(formsOpen()){status('มีข้อมูลใหม่บน Cloud • ปิดฟอร์มก่อนซิงก์');return;}acceptRemote(remote);}else status('ข้อมูลตรงกับ Cloud','connected');}catch(e){status(reauth?'ต้องเข้าสู่ระบบใหม่':'ซิงก์ไม่สำเร็จ • ข้อมูลในเครื่องยังอยู่: '+String(e.message).slice(0,160));}finally{busy=false;}}
  function schedule(){clearTimeout(timer);timer=setTimeout(()=>sync(),500);}
  async function signup(e){e?.preventDefault?.();$('cloudGateMessage').textContent='ระบบ SuanJai เป็นสมาชิกแบบปิด กรุณาติดต่อ Super Admin เพื่อขอบัญชี';return false;}
@@ -1117,9 +1298,16 @@ const Cloud=(()=>{
  input.type=reveal?'text':'password';
  toggle.setAttribute('aria-pressed',String(reveal));
 };$('cloudSignupForm').onsubmit=signup;$('cloudSignupForm').hidden=true;$('cloudResetForm').onsubmit=resetPassword;$('cloudNewPasswordForm').onsubmit=saveNewPassword;$('platformCreateForm').onsubmit=createAccount;$('adminHead').onclick=()=>{if(isPlatformAdmin){show('userManagement');loadDirectory();}};$('adminReload').onclick=()=>loadDirectory();$('adminPrev').onclick=()=>{if(directoryPage>1){directoryPage--;loadDirectory();}};$('adminNext').onclick=()=>{directoryPage++;loadDirectory();};$('adminRole').onchange=roleWorkspace;roleWorkspace();$('passwordHead').onclick=()=>show('accountPassword');$('logoutHead').onclick=logout;$('accountPasswordForm').onsubmit=changeOwnPassword;$('authTabLogin').onclick=()=>{ $('cloudLoginForm').hidden=false;$('cloudSignupForm').hidden=true;$('cloudResetForm').hidden=true;};$('authTabSignup').hidden=true;$('authTabReset').onclick=()=>{ $('cloudLoginForm').hidden=true;$('cloudSignupForm').hidden=true;$('cloudResetForm').hidden=false;};$('cloudSync').onclick=()=>sync(true);$('cloudLogout').onclick=logout;$('cloudUseLocal').onclick=()=>resolve(true);$('cloudUseRemote').onclick=()=>resolve(false);$('cloudDownloadRemote').onclick=()=>{if(conflict)download('suanjai-cloud-conflict.json',JSON.stringify(conflict.payload,null,2),'application/json');};if(!ready){gate(true,'กรุณาตั้งค่า URL และ Publishable key ใน cloud-config.js (ห้ามใช้ secret key)');$('cloudLoginForm').hidden=true;return;}if(!navigator.locks){gate(true,'เบราว์เซอร์นี้ไม่รองรับ Web Locks กรุณาใช้เบราว์เซอร์รุ่นใหม่');$('cloudLoginForm').hidden=true;return;}navigator.locks.request('suanjai-v2.2:'+url,{ifAvailable:true},async lock=>{if(!lock){gate(true,'เปิด SuanJai อยู่ในหน้าต่างอื่น กรุณาปิดหน้าต่างอื่นแล้วโหลดหน้านี้ใหม่');$('cloudLoginForm').hidden=true;return;}locked=true;let recoveryMode=false;try{recoveryMode=await restoreRecoverySession();}catch(recoveryErr){gate(true,'ลิงก์รีเซ็ตรหัสผ่านไม่ถูกต้องหรือหมดอายุ: '+String(recoveryErr.message).slice(0,120));}if(recoveryMode){$('cloudAccount').textContent=session.user.email||session.user.id;gate(true,'ตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ');}else if(session){$('cloudAccount').textContent=session.user.email||session.user.id;$('cloudEmail').value=session.user.email||'';try{await resolveWorkspace();}catch(invErr){gate(true,'ตรวจสอบ Workspace/คำเชิญไม่สำเร็จ: '+String(invErr.message).slice(0,140));return;}if(cacheBlocked){gate(true,'พบข้อมูล Cache ที่อ่านไม่ได้ • ระบบระงับ Sync และการเขียนข้อมูลเพื่อป้องกันข้อมูลสูญหาย กรุณาสำรองไฟล์/ติดต่อผู้ดูแล');}else if(env){gate(true,'กำลังตรวจสอบข้อมูล Cloud');status(env.dirty?'มีข้อมูลรอซิงก์':'กำลังตรวจสอบข้อมูล',env.dirty?'pending':'checking');}else{gate(true,'กำลังโหลดข้อมูลบัญชีครั้งแรก ต้องเชื่อมต่ออินเทอร์เน็ต');$('cloudLoginForm').hidden=true;}await sync();if(env&&['owner','admin'].includes(memberRole))loadMembers().catch(err=>status('โหลดสมาชิกไม่สำเร็จ: '+err.message));if(!env&&!reauth){$('cloudGateMessage').textContent='โหลดข้อมูลครั้งแรกไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วโหลดหน้าใหม่';}if(reauth)$('cloudLoginForm').hidden=false;}else {cloudAuthActions.hidden=false;cloudLoginForm.hidden=false;gate(true,'เข้าสู่ระบบด้วยบัญชีที่ผู้ดูแลระบบสร้างให้');}window.addEventListener('online',()=>{if(!recoveryMode)sync();});window.addEventListener('offline',()=>status(env?.dirty?'ออฟไลน์ • มีข้อมูลรอซิงก์':'ออฟไลน์','offline'));document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});setInterval(()=>{if(!document.hidden&&!recoveryMode)sync();},30000);await new Promise(r=>{lockRelease=r;});}).catch(()=>gate(true,'ไม่สามารถล็อกการใช้งานได้ กรุณาโหลดหน้าใหม่'));}
- return {restore,persistData,start,configured,canWrite:()=>!configured||Boolean(session&&env&&locked&&!busy&&!cacheBlocked&&!reauth&&memberRole!=='viewer'),readHealthy:()=>!configured||Boolean(env&&!cacheBlocked),alertKey:()=>configured?cacheKey()+':alerts':KEY+'-task-alerts'};
+ return {restore,persistData,start,configured,canWrite:()=>!configured||Boolean(session&&env&&locked&&!busy&&!cacheBlocked&&!reauth&&memberRole!=='viewer'),readHealthy:()=>!configured||Boolean(env&&!cacheBlocked),readState:()=>cacheBlocked?'error':cloudReadState,alertKey:()=>configured?cacheKey()+':alerts':KEY+'-task-alerts'};
 })();
 
+const orderDirectory=createOrderDirectory({
+ getOrders:()=>deliveries,getGardens:()=>gardens,formatDate:thaiDate,formatNumber:fmt,money,total:deliveryTotal,paymentLabel,canWrite:()=>Cloud.canWrite(),openEdit:openDelivery,escape:esc,
+ removeOrder:id=>{
+  if(!Cloud.canWrite())return;
+  if(persist(records,gardens,deliveries.filter(order=>order.id!==id))){renderCustomers();notify('ลบออร์เดอร์แล้ว');}
+ }
+});
 loadState();refreshGardens();$('dashGarden').onchange=()=>{renderDashboard();renderTaskAlert();};$('dashMonth').value=today().slice(0,7);$('dashMonth').onchange=renderDashboard;
 $('periodMonth').onclick=()=>{dashboardPeriod='month';renderDashboard();};
 $('periodYear').onclick=()=>{dashboardPeriod='year';renderDashboard();};
@@ -1151,5 +1339,5 @@ const activityList=createActivityList({
   return true;
  }
 });
-initThaiMonthPickers();syncAllThaiMonthPickers();$('quickAdd').onclick=()=>{resetForm();show('record');};$('viewAll').onclick=()=>{activityList.openMonth($('dashGarden').value,$('dashMonth').value);show('activities');};$('cancelEdit').onclick=()=>{const page=activityReturnPage||'activities';resetForm();show(page);};document.querySelectorAll('.nav button[data-page], .mobile-nav button[data-page]').forEach(b=>b.onclick=()=>{if(b.dataset.page==='record'&&!editing&&$('dashboard').hidden===false)resetForm();show(b.dataset.page);});resetForm();show('dashboard');checkTaskNotifications();if(!storageOK)notify('ไม่สามารถอ่านข้อมูลเดิมได้ กรุณาตรวจสอบเบราว์เซอร์');if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)&&!location.pathname.includes('Suandee_Mobile'))navigator.serviceWorker.register('sw.js').catch(()=>{});Cloud.start();
+initThaiMonthPickers();syncAllThaiMonthPickers();$('openActivityList').onclick=()=>show('activities');$('quickAdd').onclick=()=>{resetForm();show('record');};$('viewAll').onclick=()=>{activityList.openMonth($('dashGarden').value,$('dashMonth').value);show('activities');};$('cancelEdit').onclick=()=>{const page=activityReturnPage||'activities';resetForm();show(page);};document.querySelectorAll('.nav button[data-page], .mobile-nav button[data-page]').forEach(b=>b.onclick=()=>{if(b.dataset.page==='record'&&!editing&&$('dashboard').hidden===false)resetForm();show(b.dataset.page);});resetForm();show('dashboard');checkTaskNotifications();if(!storageOK)notify('ไม่สามารถอ่านข้อมูลเดิมได้ กรุณาตรวจสอบเบราว์เซอร์');if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)&&!location.pathname.includes('Suandee_Mobile'))navigator.serviceWorker.register('sw.js').catch(()=>{});Cloud.start();
 </script></body></html>

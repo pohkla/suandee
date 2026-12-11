@@ -72,7 +72,7 @@ window.AppShell = (() => {
   }
 
   function setPage(page) {
-    const menuPage = page === 'gardenEditor' ? 'gardens' : page;
+    const menuPage = page === 'gardenEditor' ? 'gardens' : page === 'orderEditor' ? 'customers' : page;
     for (const shortcut of shortcuts) {
       if (shortcut.dataset.page === menuPage) shortcut.setAttribute('aria-current', 'page');
       else shortcut.removeAttribute('aria-current');
@@ -83,7 +83,7 @@ window.AppShell = (() => {
       if (item === current) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     }
-    byId('appPageName').textContent = (page === 'gardenEditor' ? byId('gardenFormTitle').textContent : current?.getAttribute('aria-label')) ||
+    byId('appPageName').textContent = (page === 'gardenEditor' ? byId('gardenFormTitle').textContent : page === 'orderEditor' ? byId('deliveryFormTitle').textContent : current?.getAttribute('aria-label')) ||
       byId(page)?.querySelector('h1')?.textContent || 'พื้นที่ทำงาน';
     const focusWasInMenu = account.open && account.contains(document.activeElement);
     account.open = false;
