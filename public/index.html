@@ -490,9 +490,11 @@ main{width:100%;max-width:none;margin-left:0;margin-right:0}
       <div class="garden-editor-fields">
         <label class="field garden-field-wide" for="gardenName">ชื่อสวน <span aria-hidden="true">*</span><input id="gardenName" required maxlength="100" placeholder="เช่น สวนบ้านเหนือ"></label>
         <label class="field" for="gardenFruit">ชนิดผลไม้<input id="gardenFruit" maxlength="120" placeholder="เช่น ลำไย มะม่วง"></label>
-        <label class="field" for="gardenArea">พื้นที่ (ไร่)<input id="gardenArea" type="number" min="0" step="any" inputmode="decimal" placeholder="เช่น 12.5"></label>
+        <label class="field" for="gardenArea">พื้นที่ (ไร่)<input id="gardenArea" type="number" readonly aria-describedby="gardenAreaHelp"><span id="gardenAreaHelp" class="fine">รวมจากพื้นที่ของทุกแปลง</span></label>
         <label class="field garden-field-wide" for="gardenLocation">ที่ตั้ง / รายละเอียด<textarea id="gardenLocation" rows="3" maxlength="300" placeholder="ระบุที่ตั้งหรือรายละเอียดของสวน"></textarea></label>
       </div>
+      <h3>แปลงในสวน</h3><p class="fine">หนึ่งสวนมีได้หลายแปลง ระบุชื่อและพื้นที่ของแต่ละแปลง</p>
+      <div id="gardenPlots"></div><button type="button" class="btn outline" id="addGardenPlot">＋ เพิ่มแปลง</button>
     </section>
     <section class="panel garden-photo-field" aria-labelledby="gardenPhotoTitle">
       <h2 id="gardenPhotoTitle">รูปภาพสวน</h2>
@@ -638,7 +640,9 @@ const DEFAULT_ID='garden-default';function defaultGarden(){return {id:DEFAULT_ID
 let tasks=[];let deliveries=[],deliveryEditing=null,expenses=[],expenseEditing=null;let records=[],gardens=[defaultGarden()],storageOK=true,selectedType='spray',editing=null,gardenEditing=null;
 function migrate(rs){return {gardens:[defaultGarden()],records:rs.map(r=>({...r,gardenId:DEFAULT_ID}))};}
 function validGardenPhoto(photo){return photo===undefined||(typeof photo==='string'&&photo.length<=100000&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo));}
-function validGarden(g){return g&&typeof g.id==='string'&&g.id.trim()&&typeof g.name==='string'&&g.name.trim()&&validGardenPhoto(g.photo)&&[g.fruit,g.location].every(x=>typeof x==='string')&&(g.area===null||(typeof g.area==='number'&&Number.isFinite(g.area)&&g.area>=0));}
+function plotArea(plots){return plots.reduce((sum,p)=>sum+p.area,0);}
+function validGardenPlots(g){return g.plots===undefined||(Array.isArray(g.plots)&&g.plots.length>0&&g.plots.every(p=>p&&typeof p.id==='string'&&p.id.trim()&&typeof p.name==='string'&&p.name.trim()&&p.name.length<=100&&typeof p.area==='number'&&Number.isFinite(p.area)&&p.area>=0)&&new Set(g.plots.map(p=>p.id)).size===g.plots.length&&Number.isFinite(plotArea(g.plots))&&g.area===plotArea(g.plots));}
+function validGarden(g){return g&&typeof g.id==='string'&&g.id.trim()&&typeof g.name==='string'&&g.name.trim()&&validGardenPhoto(g.photo)&&validGardenPlots(g)&&[g.fruit,g.location].every(x=>typeof x==='string')&&(g.area===null||(typeof g.area==='number'&&Number.isFinite(g.area)&&g.area>=0));}
 function validState(d){return d&&Array.isArray(d.gardens)&&d.gardens.length>0&&d.gardens.every(validGarden)&&new Set(d.gardens.map(g=>g.id)).size===d.gardens.length&&Array.isArray(d.records)&&d.records.every(r=>validRecord(r)&&d.gardens.some(g=>g.id===r.gardenId))&&new Set(d.records.map(r=>r.id)).size===d.records.length&&(d.deliveries===undefined||(Array.isArray(d.deliveries)&&d.deliveries.every(r=>validDelivery(r,d.gardens))&&new Set(d.deliveries.map(r=>r.id)).size===d.deliveries.length))&&(d.expenses===undefined||(Array.isArray(d.expenses)&&d.expenses.every(r=>validExpense(r,d.gardens))&&new Set(d.expenses.map(r=>r.id)).size===d.expenses.length))&&(d.tasks===undefined||(Array.isArray(d.tasks)&&d.tasks.every(t=>validTask(t,d.gardens))&&new Set(d.tasks.map(t=>t.id)).size===d.tasks.length));}
 function persist(next,nextGardens=gardens,nextDeliveries=deliveries,nextExpenses=expenses,nextTasks=tasks){try{const d={version:6,gardens:nextGardens,records:next,deliveries:nextDeliveries,expenses:nextExpenses,tasks:nextTasks};const saved=Cloud.persistData(d);if(saved===false)return false;if(saved===null)localStorage.setItem(KEY,JSON.stringify(d));records=next;gardens=nextGardens;deliveries=nextDeliveries;expenses=nextExpenses;tasks=nextTasks;storageOK=true;return true;}catch(e){storageOK=false;notify('บันทึกไม่สำเร็จ: เบราว์เซอร์ไม่อนุญาตหรือพื้นที่จัดเก็บเต็ม');return false;}}
 function loadState(){try{if(Cloud.restore())return;const raw=localStorage.getItem(KEY);if(!raw)return;const d=JSON.parse(raw);const next=Array.isArray(d)?migrate(d):d;if(!validState(next))throw Error('Invalid storage');records=next.records;gardens=next.gardens;deliveries=next.deliveries||[];expenses=next.expenses||[];tasks=next.tasks||[];}catch(e){storageOK=false;}}
@@ -646,6 +650,19 @@ function gardenName(id){return gardens.find(g=>g.id===id)?.name||'ไม่ร�
 function inGarden(r,id){return !id||r.gardenId===id;}
 function refreshGardens(){for(const id of ['dashGarden','entryGarden','customerGarden','deliveryGarden','financeGarden','expenseGarden','calendarGarden','taskGarden']){const el=$(id),old=el.value;el.innerHTML=(['entryGarden','deliveryGarden','taskGarden'].includes(id)?'':'<option value="">ทุกสวน</option>')+gardens.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');if(gardens.some(g=>g.id===old)||(!old&&!['entryGarden','deliveryGarden','taskGarden'].includes(id)))el.value=old;else el.value=['entryGarden','deliveryGarden','taskGarden'].includes(id)?gardens[0].id:'';}}
 let gardenPhoto;
+function updateGardenPlotArea(){
+ const areas=[...$('gardenPlots').querySelectorAll('[data-plot-area]')].map(input=>input.value===''?NaN:Number(input.value));
+ const total=areas.reduce((sum,area)=>sum+area,0);
+ $('gardenArea').value=Number.isFinite(total)?total:'';
+}
+function addGardenPlot(plot){
+ const row=document.createElement('div');row.className='garden-editor-fields';row.dataset.plotId=plot?.id||uid();
+ row.innerHTML=`<label class="field">ชื่อแปลง<input data-plot-name required maxlength="100" value="${esc(plot?.name||'แปลง '+($('gardenPlots').children.length+1))}"></label><label class="field">พื้นที่แปลง (ไร่)<input data-plot-area required type="number" min="0" step="any" inputmode="decimal" value="${esc(plot?.area??'')}"></label><button type="button" class="btn outline">ลบแปลง</button>`;
+ row.querySelector('[data-plot-area]').oninput=updateGardenPlotArea;
+ row.querySelector('button').onclick=()=>{if($('gardenPlots').children.length<=1){notify('สวนต้องมีอย่างน้อย 1 แปลง');return;}row.remove();updateGardenPlotArea();};
+ $('gardenPlots').append(row);updateGardenPlotArea();
+}
+$('addGardenPlot').onclick=()=>addGardenPlot();
 let photoRequest=0;
 
 function setGardenPhoto(photo){
@@ -706,7 +723,8 @@ function openGarden(g){
  $('saveGarden').textContent=g?'บันทึกการแก้ไข':'เพิ่มสวน';
  $('gardenName').value=g?.name||'';
  $('gardenFruit').value=g?.fruit||'';
- $('gardenArea').value=g?.area??'';
+ $('gardenPlots').replaceChildren();
+ for(const plot of g?.plots||[{name:'แปลง 1',area:g?.area??null}])addGardenPlot(plot);
  $('gardenLocation').value=g?.location||'';
  show('gardenEditor');
  $('gardenFormTitle').focus({preventScroll:true});
@@ -754,6 +772,7 @@ function renderGardens(){
    <div class="garden-card-info">
     <h3 class="garden-name">${esc(g.name)}</h3>
     ${g.location?'<p class="garden-meta">'+esc(g.location)+'</p>':''}
+    ${g.plots?'<p class="garden-meta">'+fmt(g.plots.length)+' แปลง · '+g.plots.map(p=>esc(p.name)+': '+fmt(p.area)+' ไร่').join(' · ')+'</p>':''}
     <dl class="garden-card-metrics"><div><dt>กิจกรรม</dt><dd>${fmt(activityCount)}</dd></div><div><dt>ค่าใช้จ่าย</dt><dd>${money(cost)}</dd></div><div><dt>พื้นที่</dt><dd>${g.area===null?'–':fmt(g.area)+' ไร่'}</dd></div></dl>
     ${fruits.length?'<ul class="garden-fruits" aria-label="ชนิดผลไม้">'+fruits.map(fruit=>'<li>'+esc(fruit)+'</li>').join('')+'</ul>':''}
     <div class="garden-card-actions"><button type="button" class="btn outline" data-garden-view="${id}">ดูภาพรวม</button><button type="button" class="btn outline garden-edit" data-garden-edit="${id}">แก้ไข</button></div>
@@ -795,7 +814,7 @@ for(const [id,layout] of [['gardenGridView','grid'],['gardenListView','list']]) 
  $('gardenGridView').setAttribute('aria-pressed',String(layout==='grid'));
  $('gardenListView').setAttribute('aria-pressed',String(layout==='list'));
 };
-$('addGarden').onclick=()=>openGarden();$('cancelGarden').onclick=$('backToGardens').onclick=returnToGardens;$('gardenForm').onsubmit=e=>{e.preventDefault();const name=$('gardenName').value.trim();if(!name||gardens.some(g=>g.id!==gardenEditing&&g.name.trim().toLowerCase()===name.toLowerCase())){notify('กรุณาระบุชื่อสวนที่ไม่ซ้ำ');return;}const g={id:gardenEditing||uid(),name,fruit:$('gardenFruit').value.trim(),area:$('gardenArea').value===''?null:Number($('gardenArea').value),location:$('gardenLocation').value.trim(),...(gardenPhoto?{photo:gardenPhoto}:{})};if(!validGarden(g))return;const next=gardenEditing?gardens.map(x=>x.id===gardenEditing?g:x):[...gardens,g];if(gardenPhoto&&new TextEncoder().encode(JSON.stringify({version:6,gardens:next,records,deliveries,expenses,tasks})).length>2800000){notify('ข้อมูลรวมมีขนาดเกินขีดจำกัด กรุณาใช้ภาพเริ่มต้นหรือลดขนาดรูป');return;}if(persist(records,next)){refreshGardens();returnToGardens();notify('บันทึกสวนแล้ว');}};
+$('addGarden').onclick=()=>openGarden();$('cancelGarden').onclick=$('backToGardens').onclick=returnToGardens;$('gardenForm').onsubmit=e=>{e.preventDefault();const name=$('gardenName').value.trim();if(!name||gardens.some(g=>g.id!==gardenEditing&&g.name.trim().toLowerCase()===name.toLowerCase())){notify('กรุณาระบุชื่อสวนที่ไม่ซ้ำ');return;}const plots=[...$('gardenPlots').children].map(row=>({id:row.dataset.plotId,name:row.querySelector('[data-plot-name]').value.trim(),area:row.querySelector('[data-plot-area]').value===''?NaN:Number(row.querySelector('[data-plot-area]').value)}));const g={plots,id:gardenEditing||uid(),name,fruit:$('gardenFruit').value.trim(),area:plotArea(plots),location:$('gardenLocation').value.trim(),...(gardenPhoto?{photo:gardenPhoto}:{})};if(!validGarden(g)){notify('กรุณาระบุชื่อแปลงและพื้นที่ให้ครบถ้วน');return;}const next=gardenEditing?gardens.map(x=>x.id===gardenEditing?g:x):[...gardens,g];if(gardenPhoto&&new TextEncoder().encode(JSON.stringify({version:6,gardens:next,records,deliveries,expenses,tasks})).length>2800000){notify('ข้อมูลรวมมีขนาดเกินขีดจำกัด กรุณาใช้ภาพเริ่มต้นหรือลดขนาดรูป');return;}if(persist(records,next)){refreshGardens();returnToGardens();notify('บันทึกสวนแล้ว');}};
 let toastTimer;function notify(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 function show(page){if(page==='activities')activityList.render();document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!==page);AppShell.setPage(page);if(page==='gardens')renderGardens();if(page==='customers')renderCustomers();if(page==='finance')renderFinance();if(page==='calendar'){renderCalendar();notificationStatus();}if(page==='dashboard'){renderDashboard();renderTaskAlert();}if(page==='settings')$('storageStatus').textContent=storageOK?`มีข้อมูล ${fmt(records.length)} กิจกรรม, ${fmt(deliveries.length)} รายการส่งผลผลิต และ ${fmt(expenses.length)} รายการค่าใช้จ่ายในอุปกรณ์นี้`:'ไม่สามารถอ่านพื้นที่จัดเก็บได้ กรุณาใช้เบราว์เซอร์ที่รองรับ';document.querySelector("main").scrollTop=0;}
 function inputField(label,id,value='',placeholder='',type='text',required=false,extra=''){return `<label class="field">${label}${required?' *':''}<input id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${required?'required':''} ${extra}></label>`;}

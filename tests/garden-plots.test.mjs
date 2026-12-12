@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const html=readFileSync('public/index.html','utf8');
+const ctx={};
+for(const name of ['validGardenPhoto','plotArea','validGardenPlots','validGarden'])runInNewContext(html.split('\n').find(line=>line.startsWith('function '+name+'(')),ctx);
+const legacy={id:'a',name:'สวน A',fruit:'สละ',location:'',area:6};
+const garden={...legacy,plots:[{id:'p1',name:'แปลง 1',area:3},{id:'p2',name:'แปลง 2',area:3}]};
+test('legacy gardens remain valid and two plots preserve six rai through backup roundtrip',()=>{
+ assert.ok(ctx.validGarden(legacy));assert.ok(ctx.validGarden({...legacy,area:null}));
+ const restored=JSON.parse(JSON.stringify(garden));assert.ok(ctx.validGarden(restored));assert.equal(ctx.plotArea(restored.plots),6);
+});
+test('reject invalid plots and totals without accepting corrupt snapshots',()=>{
+ for(const plots of [[],[null],[{id:'x',name:'',area:3}],[{id:'x',name:'แปลง',area:-1}],[{id:'x',name:'แปลง',area:Infinity}],[garden.plots[0],garden.plots[0]]])assert.equal(ctx.validGarden({...garden,plots}),false);
+ assert.equal(ctx.validGarden({...garden,area:7}),false);
+});
+test('offline shell launches and cache update removes old shell only',async()=>{
+ const handlers={};const deleted=[];const cached=[];let fallback;
+ const scope={self:{location:{origin:'http://localhost'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}},URL,fetch:async()=>{throw Error('offline');},caches:{open:async()=>({addAll:async assets=>cached.push(...assets)}),keys:async()=>['suanjai-v2.2.4-order-summary','suanjai-v2.2.4-garden-plots','other-app'],delete:async key=>deleted.push(key),match:async key=>{fallback=key;return 'cached shell';}}};
+ runInNewContext(readFileSync('public/sw.js','utf8'),scope);
+ let pending;handlers.install({waitUntil:p=>pending=p});await pending;assert.ok(cached.includes('./index.html'));
+ handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(deleted,['suanjai-v2.2.4-order-summary']);
+ handlers.fetch({request:{method:'GET',url:'http://localhost/',mode:'navigate'},respondWith:p=>pending=p});assert.equal(await pending,'cached shell');assert.equal(fallback,'./index.html');
+ let intercepted=false;handlers.fetch({request:{method:'GET',url:'https://example.supabase.co/auth/v1/user'},respondWith:()=>intercepted=true});assert.equal(intercepted,false);
+});

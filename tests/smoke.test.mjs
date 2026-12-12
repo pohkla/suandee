@@ -16,7 +16,7 @@ test('app shell keeps garden workflow hooks and responsive navigation',()=>{
  const css=readFileSync("public/app-shell.css","utf8"); assert.match(css,/--sidebar-full: 232px/);
  assert.match(css,/@media \(max-width: 767px\)/);
  assert.match(h,/function renderGardens\(\)[\s\S]*gardenAreaTotal/);
- assert.match(readFileSync('public/sw.js','utf8'),/suanjai-v2\.2\.4-order-summary/);
+ assert.match(readFileSync('public/sw.js','utf8'),/suanjai-v2\.2\.4-garden-plots/);
 });
 
 test('restoring a session starts with the login controls hidden', () => {
@@ -39,7 +39,7 @@ test('compiled app shell uses the package version and caches its assets', () => 
 test('garden photos validate without requiring images in older backups', async () => {
  const {runInNewContext} = await import('node:vm');
  const html = readFileSync('public/index.html','utf8');
- const source = html.match(/^function validGardenPhoto.*\r?\nfunction validGarden[^\r\n]+/m)[0];
+ const source = ['validGardenPhoto','plotArea','validGardenPlots','validGarden'].map(name=>html.split('\n').find(line=>line.startsWith('function '+name+'('))).join('\n');
  const validGarden = runInNewContext(source+'\nvalidGarden');
  const garden = {id:'garden-1',name:'สวนหลัก',fruit:'',location:'',area:null};
  assert.ok(validGarden(garden));
