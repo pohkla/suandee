@@ -17,10 +17,22 @@ test('reject invalid plots and totals without accepting corrupt snapshots',()=>{
 });
 test('offline shell launches and cache update removes old shell only',async()=>{
  const handlers={};const deleted=[];const cached=[];let fallback;
- const scope={self:{location:{origin:'http://localhost'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}},URL,fetch:async()=>{throw Error('offline');},caches:{open:async()=>({addAll:async assets=>cached.push(...assets)}),keys:async()=>['suanjai-v2.2.4-order-summary','suanjai-v2.2.4-garden-plots','other-app'],delete:async key=>deleted.push(key),match:async key=>{fallback=key;return 'cached shell';}}};
+ const scope={self:{location:{origin:'http://localhost'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}},URL,fetch:async()=>{throw Error('offline');},caches:{open:async()=>({addAll:async assets=>cached.push(...assets)}),keys:async()=>['suanjai-v2.2.4-garden-plots','suanjai-v2.2.4-order-stock','other-app'],delete:async key=>deleted.push(key),match:async key=>{fallback=key;return 'cached shell';}}};
  runInNewContext(readFileSync('public/sw.js','utf8'),scope);
  let pending;handlers.install({waitUntil:p=>pending=p});await pending;assert.ok(cached.includes('./index.html'));
- handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(deleted,['suanjai-v2.2.4-order-summary']);
+ handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(deleted,['suanjai-v2.2.4-garden-plots']);
  handlers.fetch({request:{method:'GET',url:'http://localhost/',mode:'navigate'},respondWith:p=>pending=p});assert.equal(await pending,'cached shell');assert.equal(fallback,'./index.html');
  let intercepted=false;handlers.fetch({request:{method:'GET',url:'https://example.supabase.co/auth/v1/user'},respondWith:()=>intercepted=true});assert.equal(intercepted,false);
+});
+
+const plotContext={fmt:String};
+runInNewContext(html.slice(html.indexOf('function activityPlotOptions('),html.indexOf("$('entryGarden').addEventListener")),plotContext);
+test('activity dropdown follows selected garden and preserves legacy values only when supplied',()=>{
+ const elements={entryGarden:{value:'a'},plot:{value:'',replaceChildren(...options){this.options=options;}},plotHelp:{textContent:''}};
+ plotContext.$=id=>elements[id];plotContext.Option=function(label,value){this.label=label;this.value=value;};
+ plotContext.gardens=[{id:'a',plots:garden.plots},{id:'b',plots:[{id:'other',name:'แปลง B',area:2}]},{id:'legacy'}];
+ plotContext.refreshActivityPlots();assert.equal(elements.plot.options.length,3);assert.equal(elements.plot.options[1].label,'แปลง 1 · 3 ไร่');
+ elements.entryGarden.value='b';plotContext.refreshActivityPlots();assert.equal(elements.plot.value,'');assert.equal(elements.plot.options.length,2);assert.equal(elements.plot.options[1].value,'แปลง B');
+ plotContext.refreshActivityPlots('ต้นเก่า 9');assert.equal(elements.plot.value,'ต้นเก่า 9');assert.match(elements.plot.options[2].label,/ข้อมูลเดิม/);
+ elements.entryGarden.value='legacy';plotContext.refreshActivityPlots();assert.equal(elements.plot.options.length,1);assert.match(elements.plotHelp.textContent,/ยังไม่ได้เพิ่มแปลง/);
 });

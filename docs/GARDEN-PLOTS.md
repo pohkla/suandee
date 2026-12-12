@@ -7,3 +7,15 @@ Verification: npm ci, npm test (29/29), npm run build passed locally. Regression
 Remaining UAT: browser/mobile add, edit, cancel, remove and reload; staging Cloud sync/import/export and viewer permission; installed PWA offline launch and live update. Legacy records still link to gardens; selecting a plot in activities is outside this change.
 
 Rollback: revert the UI/cache commit and publish a fresh cache identifier after owner approval. Export JSON first; retain snapshots containing plots. Older clients ignore nested plots and can overwrite them when editing gardens, so avoid mixed-version editing. No database rollback is required.
+
+## Plot button refinement
+
+Plot fields are grouped in bordered fieldsets. Compact red remove buttons sit at the top right of each plot; the green secondary add button has a separate footer and minimum-one-plot hint. Both controls have SVG icons, 44px minimum targets, and visible keyboard focus. Removing the final plot is disabled. Adding focuses the new name field; removing focuses the adjacent plot name.
+
+Verification: npm ci, npm test (29/29), npm run build passed. Local browser checks confirmed the rendered controls, add/remove behavior, final-plot disabled state, and focus movement at the available narrow viewport. Cache advanced to suanjai-v2.2.4-garden-plot-controls; simulated offline/cache replacement tests passed. Remaining UAT: wider desktop and small phone layouts, installed PWA live update/offline launch. No deployment or remote push performed; owner requested local changes only. Rollback by reverting this refinement and using a fresh cache identifier; plot data format is unchanged.
+
+## Activity plot dropdown
+
+Activity entry now offers a native plot select populated from the selected garden, displaying plot name and rai. Changing gardens resets the selection. Resetting and editing activities and logging a planned task refresh the options; historical free text remains available as a legacy option when editing. Stored record.plot stays a string, preserving old backups and reports. Gardens without plots show a hint to add plots in garden management; selection remains optional.
+
+Verification: npm ci; npm test 30/30; npm run build passed. Regression exercises selected-garden options, reset on garden switch, areas, legacy values, and gardens without plots. Local browser confirmed native select and empty-garden hint. Service-worker cache advanced to suanjai-v2.2.4-activity-plot-select; simulated offline launch/cache update passed. Remaining UAT: browser save/reopen with actual plots, staging sync, installed PWA update. Rollback: revert dropdown changes and bump cache; no data migration. Not deployed.

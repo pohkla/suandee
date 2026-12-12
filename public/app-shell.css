@@ -431,6 +431,25 @@ main .topline { gap: 12px; }
 .garden-editor-fields .garden-field-wide { grid-column: 1 / -1; }
 .garden-editor-fields .field { min-width: 0; margin: 0; font-size: 15px; }
 .garden-editor-fields :is(input,textarea) { font-size: 16px; }
+/* Plot controls stay compact and separate adding from removing. */
+.garden-plots-heading { margin-top: 24px; margin-bottom: 16px; }
+.garden-plots-heading h3 { margin: 0 0 4px; font-size: 17px; }
+.garden-plots-heading .fine { margin: 0; font-size: 14px; }
+#gardenPlots { display: grid; gap: 16px; }
+.garden-plot-card { min-width: 0; margin: 0; padding: 0 16px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.garden-plot-title { padding: 0 8px; color: var(--dark); font-size: 15px; font-weight: 700; }
+.garden-plot-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+#gardenEditor .garden-plot-remove, #gardenEditor #addGardenPlot { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 44px; padding: 8px 14px; font-size: 14px; line-height: 1.5; border-radius: 8px; box-shadow: none; cursor: pointer; }
+#gardenEditor .garden-plot-remove { color: #a12622; border-color: #e9c9c6; background: var(--white); }
+#gardenEditor .garden-plot-remove:hover:not(:disabled) { color: #861c18; border-color: #c98f89; background: #fff1f0; }
+#gardenEditor .garden-plot-remove:disabled { color: var(--muted); background: transparent; border-color: var(--line); opacity: .65; cursor: not-allowed; }
+.garden-plots-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.garden-plots-footer .fine { margin: 0; font-size: 13px; }
+#gardenEditor #addGardenPlot { color: var(--green); border-color: #a6c4af; background: #edf5ee; }
+#gardenEditor #addGardenPlot:hover { color: var(--dark); border-color: var(--green); background: #e1eee2; }
+#gardenEditor :is(.garden-plot-remove,#addGardenPlot) svg { width: 18px; height: 18px; flex: 0 0 18px; }
+#gardenEditor :is(.garden-plot-remove,#addGardenPlot):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+#gardenEditor :is(.garden-plot-remove,#addGardenPlot):active:not(:disabled) { filter: brightness(.95); }
 .garden-photo-field img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; }
 .garden-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .garden-photo-picker { position: relative; }
@@ -831,4 +850,22 @@ main .topline { gap: 12px; }
  .order-total-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
  .order-total-values dd { font-size: 18px; }
  .order-total-values > div:last-child { padding-inline-start: 0; border: 0; }
+}
+
+/* Each sale line owns its garden and plot. Keep labels visible at every width. */
+#orderEditor .order-product-row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) 44px; align-items: start; gap: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#orderEditor .order-source-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+#orderEditor .order-product-row .field { min-width: 0; margin: 0; grid-column: auto; }
+#orderEditor .order-mobile-label { display: block; font-size: 14px; }
+#orderEditor .order-product-row output { grid-column: 1 / -2; align-self: center; font-weight: 700; }
+#orderEditor .order-item-remove { grid-column: -2 / -1; }
+#orderEditor .order-stock-hint { display: block; margin-top: 6px; font-size: 13px; }
+#orderEditor .order-product-weight:invalid:not(:placeholder-shown) { border-color: var(--danger); }
+@media(max-width:767px){
+ #orderEditor .order-product-row { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
+ #orderEditor .order-product-row output { grid-column: 1; }
+ #orderEditor .order-item-remove { grid-column: 2; justify-self: end; }
+}
+@media(max-width:400px){
+ #orderEditor .order-source-fields { grid-template-columns: minmax(0,1fr); }
 }

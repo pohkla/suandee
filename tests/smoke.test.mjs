@@ -16,7 +16,7 @@ test('app shell keeps garden workflow hooks and responsive navigation',()=>{
  const css=readFileSync("public/app-shell.css","utf8"); assert.match(css,/--sidebar-full: 232px/);
  assert.match(css,/@media \(max-width: 767px\)/);
  assert.match(h,/function renderGardens\(\)[\s\S]*gardenAreaTotal/);
- assert.match(readFileSync('public/sw.js','utf8'),/suanjai-v2\.2\.4-garden-plots/);
+ assert.match(readFileSync('public/sw.js','utf8'),/suanjai-v2\.2\.4-order-stock/);
 });
 
 test('restoring a session starts with the login controls hidden', () => {
@@ -31,7 +31,7 @@ test('compiled app shell uses the package version and caches its assets', () => 
  assert.ok(html.includes('<meta name="app-version" content="' + version + '">'));
  const sw = readFileSync('public/sw.js','utf8');
  for(const asset of ['app-shell.css','app-shell.js']) {
-  assert.ok(html.includes('"' + asset + '"'));
+  assert.ok(html.includes('"' + asset + (asset==='app-shell.css'?'?v=order-stock':'') + '"'));
   assert.ok(sw.includes("'./" + asset + "'"));
  }
 });
