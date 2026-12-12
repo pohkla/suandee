@@ -51,3 +51,7 @@ Screenshots are external local review artifacts, not repository assets or produc
 ## Rollback
 
 Export JSON from every device with pending work before a release. Revert the accounting UI/model/controller/assets and serving changes together, retain all snapshots/pending data, and publish a fresh service-worker cache and stylesheet identifier. No SQL rollback is required. If rolling back the entire branch, also follow the order-source rollback notes: old clients must not edit new mixed-garden orders. Merge/deployment still requires project-owner approval. Nothing has been pushed, merged or deployed in this task.
+
+## Expense unit addition
+
+Added กระสอบ alongside ถุง in the expense unit selector. Existing free-text unit storage/validation and quantity × unit-price calculation remain unchanged. Verified the option exists and an expense using กระสอบ passes validation after a JSON roundtrip. npm ci, npm test (46/46), npm run build and the simulated offline/cache replacement checks passed. Shell cache advanced to suanjai-v2.2.4-accounting-v2-r3. Remaining UAT: save/reopen on the target device. Rollback: remove the option and advance cache; retain any existing กระสอบ unit values. Not deployed.
