@@ -17,7 +17,7 @@ test('reject invalid plots and totals without accepting corrupt snapshots',()=>{
 });
 test('offline shell launches and cache update removes old shell only',async()=>{
  const handlers={};const deleted=[];const cached=[];let fallback;
- const scope={self:{location:{origin:'http://localhost'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}},URL,fetch:async()=>{throw Error('offline');},caches:{open:async()=>({addAll:async assets=>cached.push(...assets)}),keys:async()=>['suanjai-v2.2.4-garden-plots','suanjai-v2.2.4-order-stock','other-app'],delete:async key=>deleted.push(key),match:async key=>{fallback=key;return 'cached shell';}}};
+ const scope={self:{location:{origin:'http://localhost'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}},URL,fetch:async()=>{throw Error('offline');},caches:{open:async()=>({addAll:async assets=>cached.push(...assets)}),keys:async()=>['suanjai-v2.2.4-garden-plots','suanjai-v2.2.4-accounting-v2-r2','other-app'],delete:async key=>deleted.push(key),match:async key=>{fallback=key;return 'cached shell';}}};
  runInNewContext(readFileSync('public/sw.js','utf8'),scope);
  let pending;handlers.install({waitUntil:p=>pending=p});await pending;assert.ok(cached.includes('./index.html'));
  handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(deleted,['suanjai-v2.2.4-garden-plots']);
@@ -35,4 +35,17 @@ test('activity dropdown follows selected garden and preserves legacy values only
  elements.entryGarden.value='b';plotContext.refreshActivityPlots();assert.equal(elements.plot.value,'');assert.equal(elements.plot.options.length,2);assert.equal(elements.plot.options[1].value,'แปลง B');
  plotContext.refreshActivityPlots('ต้นเก่า 9');assert.equal(elements.plot.value,'ต้นเก่า 9');assert.match(elements.plot.options[2].label,/ข้อมูลเดิม/);
  elements.entryGarden.value='legacy';plotContext.refreshActivityPlots();assert.equal(elements.plot.options.length,1);assert.match(elements.plotHelp.textContent,/ยังไม่ได้เพิ่มแปลง/);
+});
+
+test('activity form requires a plot and submit guard rejects empty values before persistence',()=>{
+ assert.match(html,/<select id="plot" required/);
+ for(const value of ['', '   ']){
+  let error='',focused=false;
+  const plot={value,focus(){focused=true;}};
+  const form={};
+  const context={savingActivity:false,$:id=>id==='entryForm'?form:plot,showActivityError:(field,text)=>error=text};
+  runInNewContext(html.split('\n').find(line=>line.startsWith("$('entryForm').onsubmit=")),context);
+  form.onsubmit({preventDefault(){}});
+  assert.match(error,/กรุณาเลือกแปลง/);assert.ok(focused);
+ }
 });

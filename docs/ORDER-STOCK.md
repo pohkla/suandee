@@ -11,3 +11,15 @@ Verification: npm ci passed; regression suite covers stock isolation, aggregate 
 Remaining UAT: positive stock save/edit/reload and legacy edits in desktop/mobile browser; installed PWA offline launch/update; staging two-device edits, export/import, viewer permissions and proportional rounding in reports. Inventory checks run in the app against its current snapshot, not a new server-side inventory ledger. Existing revision/conflict protection is unchanged; no live Cloud or production operations occurred. Imported historical overselling or later harvest reductions can leave negative stock, which blocks new allocations until corrected.
 
 Rollback: export JSON with pending writes first. Revert order source/stock UI and model changes, then use a fresh shell cache identifier. Retain sourced snapshots; old clients only understand one garden per order and must not edit mixed-garden orders. No SQL rollback is necessary. Do not deploy before owner-approved UAT.
+
+## Full-width order editor
+
+Add/edit order editor now fills the content area using the same page margins as other screens; removed the 1000px maximum and centered container. Existing mobile field breakpoints stay in place. CSS asset URL and shell cache advanced to avoid stale styling.
+
+Verification: npm ci; npm test 36/36; npm run build passed. Local browser confirmed full content width and computed max-width none. Simulated offline/cache update checks passed. Remaining UAT: wide desktop/mobile visual check and installed PWA update. Rollback: restore the container width rule and bump CSS/cache versions. No data changes or deployment.
+
+## Balanced order form layout
+
+Customer information now forms an even 2-by-2 grid. Labels share spacing and line height; inputs, selects and the Thai date trigger use consistent 48px control heights. Sale lines use four equal field columns below the garden/plot pair, eliminating the unused fifth column. Totals and the remove button have their own separated footer. Stock hints remain attached to the weight input. Layout uses two sale-field columns on tablets and one on narrow phones, retaining full page width.
+
+Verification: npm ci, npm test (36/36), npm run build passed. Browser screenshots checked the customer grid and sale-line footer on desktop, and single-column layout at 390px; document scroll width equalled the viewport (no horizontal overflow). Temporary viewport override was reset. Existing offline launch/cache replacement simulation passed with the new order-balanced cache and versioned stylesheet. Remaining UAT: long populated values and installed PWA update. Rollback by reverting these markup/CSS changes and advancing the cache/stylesheet version; no data format changes. No deployment.
