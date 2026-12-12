@@ -85,3 +85,54 @@ test('orders support several products and repeated grades with exact totals',()=
  assert.equal(OrderModel.validItems([{...lines[0],group:'ไม่รองรับ'}]),false);
  assert.equal(OrderModel.validItems([{...lines[0],productName:'x'.repeat(121)}]),false);
 });
+
+const stockGardens=[{id:'garden-1',plots:[{id:'p1',name:'แปลง 1'},{id:'p2',name:'แปลง 2'}]},{id:'garden-2',plots:[{id:'p3',name:'แปลง 1'}]}];
+const source={gardenId:'garden-1',plot:'แปลง 1',plotId:'p1',group:'เบอร์ช่อ'};
+const harvest=(id,data,weight)=>({id,type:'harvest',gardenId:data.gardenId,plot:data.plot,plotId:data.plotId,detail:{items:[{group:data.group,grade:'1',weight}]}});
+const stockRecords=[harvest('h1',source,10),harvest('h2',{...source,group:'เบอร์รอง'},20),harvest('h3',{...source,plot:'แปลง 2',plotId:'p2'},30),harvest('h4',{...source,gardenId:'garden-2',plotId:'p3'},40)];
+const sale=(id,weight)=>({id,gardenId:'garden-1',orderItems:[{...source,weight,pricePerKg:100}]});
+test('inventory isolates garden plot and grade, aggregates harvests and subtracts all saved orders',()=>{
+ const orders=[sale('s1',3),sale('s2',2)];
+ assert.equal(OrderModel.available(source,stockRecords,orders,stockGardens),5);
+ assert.equal(OrderModel.available({...source,group:'เบอร์รอง'},stockRecords,orders,stockGardens),20);
+ assert.equal(OrderModel.available({...source,plot:'แปลง 2',plotId:'p2'},stockRecords,orders,stockGardens),30);
+ assert.equal(OrderModel.available({...source,gardenId:'garden-2',plotId:'p3'},stockRecords,orders,stockGardens),40);
+ assert.equal(OrderModel.available(source,[...stockRecords,harvest('h5',source,2)],orders,stockGardens),7);
+});
+test('editing returns own allocation and repeated rows cannot oversell the same stock',()=>{
+ const orders=[sale('editing',7),sale('other',2)];
+ const draft=[{...source,weight:5},{...source,weight:4}];
+ assert.equal(OrderModel.available(source,stockRecords,orders,stockGardens,'editing',draft,0),4);
+ assert.equal(OrderModel.fitsStock(draft,stockRecords,orders,stockGardens,'editing'),false);
+ assert.ok(OrderModel.fitsStock([{...source,weight:8}],stockRecords,orders,stockGardens,'editing'));
+ assert.equal(OrderModel.fitsStock([{...source,weight:8.001}],stockRecords,orders,stockGardens,'editing'),false);
+ assert.equal(OrderModel.available(source,stockRecords,[sale('other',12)],stockGardens),0);
+});
+test('inventory uses gram precision and deleting an order releases its allocation',()=>{
+ const records=[harvest('h',source,0.3)];
+ const orders=[sale('s1',0.1)];
+ assert.ok(OrderModel.fitsStock([{...source,weight:0.2}],records,orders,stockGardens));
+ assert.equal(OrderModel.available(source,records,[],stockGardens),0.3);
+ assert.equal(OrderModel.available(source,records,orders,stockGardens),0.2);
+});
+test('legacy unassigned plots are separate and stable plot ids survive renaming',()=>{
+ const oldHarvest={...stockRecords[0],plotId:undefined};
+ assert.equal(OrderModel.available(source,[oldHarvest],[],stockGardens),10);
+ const renamed=[{...stockGardens[0],plots:[{id:'p1',name:'ชื่อใหม่'}]}];
+ assert.equal(OrderModel.available({...source,plot:'ชื่อใหม่'},stockRecords,[sale('s',2)],renamed),8);
+ assert.equal(OrderModel.available(source,[{...oldHarvest,plot:''}],[],stockGardens),0);
+ const oldSale={id:'old',gardenId:'garden-1',orderItems:[{group:'เบอร์ช่อ',weight:2,pricePerKg:1}]};
+ assert.equal(OrderModel.available({...source,plot:'',plotId:undefined},[{...oldHarvest,plot:''}],[oldSale],stockGardens),8);
+});
+test('mixed garden reports split revenue discounts and payments proportionally without duplication',()=>{
+ const lines=[{...source,weight:2,pricePerKg:100},{...source,gardenId:'garden-2',plotId:'p3',weight:3,pricePerKg:100}];
+ const order={...legacy,id:'mixed',orderItems:lines,weight:5,pricePerKg:100,discount:50,paidAmount:200};
+ assert.deepEqual([...OrderModel.gardenIds(order)],['garden-1','garden-2']);
+ const a=OrderModel.forGarden(order,'garden-1'),b=OrderModel.forGarden(order,'garden-2');
+ assert.equal(a.weight,2);assert.equal(b.weight,3);assert.equal(a.discount,20);assert.equal(b.discount,30);
+ assert.equal(a.paidAmount+b.paidAmount,200);assert.equal(context.deliveryTotal(a)+context.deliveryTotal(b),450);
+ assert.equal(OrderModel.filter([order],{search:'',garden:'garden-2'}).length,1);
+ assert.equal(OrderModel.forGarden(order,'missing'),null);
+ context.gardens=stockGardens;assert.ok(context.validDelivery(order));
+ assert.equal(context.validDelivery({...order,orderItems:[{...lines[0],gardenId:'outside'},{...lines[1]}]}),false);
+});
